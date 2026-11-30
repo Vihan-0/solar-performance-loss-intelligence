@@ -94,3 +94,45 @@
     **A:** No—it is a deterministic, offline retrieval engine grounded strictly in our verified JSON and Markdown reports so it never fabricates metrics or requires external API keys.
 20. **Q: How did you protect homeowner privacy on GitHub?**  
     **A:** Raw residential Excel/CSV exports, private `plants.json` coordinates, `.env`, API caches, and binary models are strictly gitignored; ingestion scrubs names and serial numbers; and automated tests verify zero coordinate or PII leakage.
+
+---
+
+## 5. Technology Stack — Viva Preparation (17 Direct Q&A)
+
+> **Quick Mental Map (Never Mix These Up!):**  
+> **Python** = programming language · **Streamlit** = web dashboard framework · **Pandas, NumPy, Plotly, Matplotlib, Scikit-learn, Joblib, PyArrow, Requests, Pytest** = Python libraries · **Open-Meteo** = external weather REST API · **ECMWF IFS HRES** = global NWP weather forecast model · **ERA5** = historical atmospheric reanalysis dataset · **Parquet & JSON** = file storage formats · **Git** = local version control · **GitHub** = remote repository host (not the app runtime server).
+
+1. **Q: Why Python?**  
+   **A:** Python is the standard language for statistical machine learning and scientific data processing. Its clean readability and mature libraries (`pandas`, `numpy`, `scikit-learn`, `streamlit`, `pytest`) allowed us to build ingestion, modeling, live forecasting, and the web UI in a single unified codebase.
+2. **Q: Why Streamlit?**  
+   **A:** Streamlit is a Python web dashboard framework that turns our Python analysis modules directly into an interactive five-page browser application (`app.py`). It lets us render live charts, selectors, and explanations rapidly without maintaining a separate frontend codebase or REST server.
+3. **Q: Why Pandas?**  
+   **A:** Pandas is our tabular data library for reading CSV, Excel (`.xlsx` via `openpyxl`), and Parquet files, normalizing inconsistent timestamp formats, enforcing safe `(DATE_TIME, PLANT_ID)` joins, aggregating 5-minute residential logs to hourly kWh, and auditing data gaps.
+4. **Q: Why NumPy?**  
+   **A:** NumPy provides fast vectorized numerical arrays underlying Pandas and Scikit-learn. We use it directly for cyclical time encodings (`sin`/`cos`), solar elevation/azimuth trigonometry (`src/solar_geometry.py`), trapezoidal energy integration, residuals, and error metrics.
+5. **Q: Why Scikit-learn?**  
+   **A:** Scikit-learn is our core machine learning library (`src/modeling.py`, `src/residential_modeling.py`, `src/day_ahead_forecasting.py`). It provides standardized implementations of Ridge, Random Forest, HistGradientBoosting, and Dummy baselines plus `Pipeline` and `ColumnTransformer`, which prevent data leakage by fitting scalers and encoders strictly on training folds.
+6. **Q: Why Random Forest through Scikit-learn?**  
+   **A:** Random Forest averages 200 independent decision trees to model nonlinear relationships between sunlight, panel temperature, and inverter output reliably on tabular data. Implementing it via Scikit-learn (`RandomForestRegressor`) gives deterministic seeds (`random_state=42`), seamless pipeline integration, fast CPU training (seconds), and clean serialization with Joblib.
+7. **Q: Why Plotly?**  
+   **A:** Plotly generates interactive HTML/JavaScript charts inside Streamlit (`app.py`, `src/forecast_page.py`, `src/residential_dashboard.py`, `src/ml_value_page.py`), letting evaluators zoom, hover over exact timestamps/kWh values, and compare traces dynamically—while we pair it with Matplotlib for crisp static figures in our Word report and PowerPoint slides.
+8. **Q: What is the difference between Open-Meteo and ECMWF?**  
+   **A:** **Open-Meteo** is an external public **weather REST API service** (we call it over HTTP using Python's `requests` library). **ECMWF** (European Centre for Medium-Range Weather Forecasts) is the meteorological agency that produces the underlying physics-based weather datasets and forecast models (like IFS HRES and ERA5) that Open-Meteo serves.
+9. **Q: What is the difference between ERA5 and ECMWF IFS?**  
+   **A:** **ERA5** (~11 km) is a *retrospective historical reanalysis* reconstructed *after* the weather already happened—ideal for diagnosing past residential performance, but impossible for predicting tomorrow. **ECMWF IFS HRES** (~9 km) is a real *Numerical Weather Prediction (NWP) forecast model* issued ahead of time (`D-1 06:00 UTC`) to predict future skies for genuine day-ahead forecasting.
+10. **Q: Why Parquet instead of only CSV?**  
+    **A:** Apache Parquet (read/written via `pyarrow`) is a compressed, columnar binary format that preserves exact column data types (like timezone-aware timestamps and floats) and loads much faster than CSV—avoiding slow text reparsing and date-format bugs across repeated pipeline runs.
+11. **Q: Why Joblib?**  
+    **A:** Joblib serializes our trained Scikit-learn pipelines and large NumPy-backed Random Forest trees to disk (`.joblib`) efficiently. That allows the Streamlit app and live forecasting module to load verified models in milliseconds without retraining from scratch on every run.
+12. **Q: What is Git?**  
+    **A:** Git is a local distributed version control system that tracks every code change across commits and branches (such as `showcase-v2`), lets us inspect diffs before committing, and enforces `.gitignore` rules so private homeowner data and secrets are never tracked.
+13. **Q: What is GitHub?**  
+    **A:** GitHub is the remote cloud repository platform hosting our Git branches, source code, tests, documentation, and presentation deliverables (`github.com/Vihan-0/solar-performance-loss-intelligence`). It is a code hosting and collaboration platform—**not** the runtime server executing our Streamlit dashboard.
+14. **Q: What is Pytest?**  
+    **A:** Pytest is our automated Python testing framework running **106 tests** across 12 modules in `tests/` (including Streamlit `AppTest` UI checks). It automatically verifies unit conversions, join row-count preservation, zero leakage, mocked weather API error handling, and dashboard rendering offline.
+15. **Q: Does this project use a separate React frontend?**  
+    **A:** **No.** The interactive web interface is built entirely in Python with **Streamlit** and **Plotly** (`app.py` and `src/`). There is no React, Next.js, or standalone JavaScript frontend.
+16. **Q: Does this project use a dedicated FastAPI backend?**  
+    **A:** **No.** There is no FastAPI or Flask backend server. Streamlit calls our modular Python data, ML, and forecasting modules in `src/` directly in-process, which keeps deployment lightweight and eliminates unnecessary API glue code for an academic platform.
+17. **Q: Does this project require a GPU?**  
+    **A:** **No.** Every model, experiment, test, and live forecast runs strictly on a standard laptop **CPU** (verified on a 12th Gen Intel Core i5-12500H with 8 GB RAM on Windows 11). Classical tabular models (Ridge, Random Forest, HistGradientBoosting) train in a few seconds on CPU without any GPU dependency.

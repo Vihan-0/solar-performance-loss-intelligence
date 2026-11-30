@@ -1,5 +1,5 @@
 """
-Generate Easy-to-Explain 14-Slide Widescreen (16:9) Academic Evaluation Presentation
+Generate Easy-to-Explain 15-Slide Widescreen (16:9) Academic Evaluation Presentation
 AND Supporting Clean Academic Diagrams (Methodology Flowchart + Dec 1 Live Forecast Chart).
 
 Output Presentation (separate from the existing 15-slide technical deck):
@@ -250,7 +250,7 @@ def _set_bg(slide, color=C_BG):
     bg.line.fill.background()
 
 
-def _header(slide, tag: str, title: str, slide_num: int, total_slides: int = 14):
+def _header(slide, tag: str, title: str, slide_num: int, total_slides: int = 15, title_size: float = 26):
     # Top accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(13.333), Inches(0.08))
     bar.fill.solid()
@@ -265,11 +265,11 @@ def _header(slide, tag: str, title: str, slide_num: int, total_slides: int = 14)
     p.font.bold = True
     p.font.color.rgb = C_BLUE
 
-    tb_title = slide.shapes.add_textbox(Inches(0.65), Inches(0.52), Inches(11.5), Inches(0.6))
+    tb_title = slide.shapes.add_textbox(Inches(0.65), Inches(0.52), Inches(12.05), Inches(0.6))
     p2 = tb_title.text_frame.paragraphs[0]
     p2.text = title
     p2.font.name = FONT_MAIN
-    p2.font.size = Pt(26)
+    p2.font.size = Pt(title_size)
     p2.font.bold = True
     p2.font.color.rgb = C_NAVY
 
@@ -560,11 +560,178 @@ def build_easy_presentation() -> Path:
     _add_picture_fit(s, flowchart_path, Inches(0.68), Inches(1.30), Inches(11.97), Inches(5.55))
 
     # =========================================================================
-    # SLIDE 5 — DATASETS USED
+    # SLIDE 5 — TECHNOLOGY STACK & HOW WE USED IT
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Data Foundation", "Real Datasets Used Across Utility and Residential Domains", 5)
+    _header(
+        s,
+        "Technology Stack & Implementation Mapping",
+        "Technology Stack — What Powers Our Solar Intelligence System?",
+        5,
+        title_size=24,
+    )
+
+    def _add_tech_card(left, top, width, height, title, items, accent, fill=C_CARD, border=C_BORDER, body_pt=10.6):
+        _card(s, left, top, width, height, fill=fill, border=border, accent_top=accent)
+        tb = s.shapes.add_textbox(left + Inches(0.16), top + Inches(0.14), width - Inches(0.32), height - Inches(0.22))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        tf.margin_left = Inches(0.02)
+        tf.margin_right = Inches(0.02)
+        tf.margin_top = Inches(0.02)
+        tf.margin_bottom = Inches(0.02)
+        p0 = tf.paragraphs[0]
+        p0.text = title
+        p0.font.name = FONT_MAIN
+        p0.font.size = Pt(12.5)
+        p0.font.bold = True
+        p0.font.color.rgb = accent
+        p0.space_after = Pt(5)
+        for label, desc in items:
+            p = tf.add_paragraph()
+            p.space_after = Pt(4)
+            r_lead = p.add_run()
+            r_lead.text = f"• {label}: "
+            r_lead.font.name = FONT_MAIN
+            r_lead.font.size = Pt(body_pt)
+            r_lead.font.bold = True
+            r_lead.font.color.rgb = C_NAVY
+            r_body = p.add_run()
+            r_body.text = desc
+            r_body.font.name = FONT_MAIN
+            r_body.font.size = Pt(body_pt)
+            r_body.font.color.rgb = C_NAVY_MID
+
+    # Row 1: A. Core Application | C. Machine Learning Core (Central Highlight) | B. Data & Visualization
+    _add_tech_card(
+        Inches(0.65), Inches(1.24), Inches(3.85), Inches(2.26),
+        "A. Core Application",
+        [
+            ("Python (Language)", "Core language for all data cleaning, ML pipelines, API clients, and tests (src/, scripts/, app.py)."),
+            ("Streamlit (App Framework)", "Turns Python directly into our 5-page interactive web dashboard — no separate React or FastAPI backend."),
+        ],
+        accent=C_BLUE,
+    )
+
+    _add_tech_card(
+        Inches(4.74), Inches(1.24), Inches(3.85), Inches(2.26),
+        "C. Machine Learning Core  ★",
+        [
+            ("Scikit-learn (ML Library)", "Central ML engine training & comparing Ridge, Random Forest, HistGradientBoosting, and Dummy baselines."),
+            ("Leakage-Free Pipelines", "Provides Pipeline, ColumnTransformer, MAE/RMSE/R² metrics, and no-lag live forecast models."),
+        ],
+        accent=C_INDIGO,
+        fill=C_INDIGO_BG,
+        border=C_INDIGO,
+    )
+
+    _add_tech_card(
+        Inches(8.83), Inches(1.24), Inches(3.85), Inches(2.26),
+        "B. Data Processing & Visualization",
+        [
+            ("Pandas (+ openpyxl)", "Loads CSV/Excel/Parquet, merges timestamps, builds hourly kWh targets & audits data gaps."),
+            ("NumPy", "Fast vectorized arrays, solar-angle math, residual calculation & energy integration."),
+            ("Plotly (+ Matplotlib)", "Interactive zoom/hover UI charts in Streamlit; static figures for report & slides."),
+        ],
+        accent=C_EMERALD,
+        body_pt=10.2,
+    )
+
+    # Row 2: D. Weather & Forecasting | E. Storage, Testing & Version Control
+    _add_tech_card(
+        Inches(0.65), Inches(3.64), Inches(5.85), Inches(1.90),
+        "D. Weather & Forecasting (External API & Atmospheric Models)",
+        [
+            ("Open-Meteo (Weather API)", "Free REST API (called via requests) supplying historical & live forecast JSON."),
+            ("ECMWF IFS HRES (~9 km · NWP Model)", "Global forecast model issuing D-1 06:00 UTC runs to predict tomorrow's solar generation."),
+            ("ERA5 (~11 km · Reanalysis Dataset)", "Retrospective past weather dataset used for historical residential diagnostics (not future forecasting)."),
+        ],
+        accent=C_AMBER,
+        body_pt=10.3,
+    )
+
+    _add_tech_card(
+        Inches(6.80), Inches(3.64), Inches(5.88), Inches(1.90),
+        "E. Storage, Testing & Version Control",
+        [
+            ("Parquet (pyarrow) & JSON", "Fast columnar storage for cleaned datasets + JSON manifests for metrics, runs & configs."),
+            ("Joblib (Library)", "Serializes trained .joblib ML models so live predictions run instantly without retraining."),
+            ("Pytest + AppTest | Git & GitHub", "106 automated unit/UI/leakage tests; Git tracks code versions; GitHub hosts the remote repo (not app runtime)."),
+        ],
+        accent=C_NAVY_MID,
+        body_pt=10.3,
+    )
+
+    # Implementation Flow Strip (5 connected boxes)
+    flow_steps = [
+        ("1. Weather + Solar Data", "Open-Meteo · CSV · Excel", C_AMBER, C_AMBER_BG),
+        ("2. Python + Pandas + NumPy", "Clean, Join & Features", C_EMERALD, C_EMERALD_BG),
+        ("3. Scikit-learn ML Models", "Train, Validate & Joblib", C_INDIGO, C_INDIGO_BG),
+        ("4. Forecast & Detection", "ECMWF + Dual Residual", C_ROSE, C_ROSE_BG),
+        ("5. Streamlit + Plotly UI", "5-Page Live Dashboard", C_BLUE, C_BLUE_BG),
+    ]
+    box_w = 2.16
+    gap_w = 0.3075
+    flow_y = Inches(5.68)
+    flow_h = Inches(0.68)
+    for idx, (ftitle, fsub, facc, fbg) in enumerate(flow_steps):
+        fx = Inches(0.65 + idx * (box_w + gap_w))
+        _card(s, fx, flow_y, Inches(box_w), flow_h, fill=fbg, border=facc)
+        tb = s.shapes.add_textbox(fx + Inches(0.06), flow_y + Inches(0.08), Inches(box_w - 0.12), Inches(0.54))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p0 = tf.paragraphs[0]
+        p0.alignment = PP_ALIGN.CENTER
+        p0.text = ftitle
+        p0.font.name = FONT_MAIN
+        p0.font.size = Pt(10.0)
+        p0.font.bold = True
+        p0.font.color.rgb = C_NAVY
+        p1 = tf.add_paragraph()
+        p1.alignment = PP_ALIGN.CENTER
+        p1.text = fsub
+        p1.font.name = FONT_MAIN
+        p1.font.size = Pt(8.8)
+        p1.font.color.rgb = C_MUTED
+        if idx < len(flow_steps) - 1:
+            ax = fx + Inches(box_w + 0.03)
+            atb = s.shapes.add_textbox(ax, flow_y + Inches(0.14), Inches(gap_w - 0.06), Inches(0.38))
+            ap = atb.text_frame.paragraphs[0]
+            ap.alignment = PP_ALIGN.CENTER
+            ap.text = "→"
+            ap.font.name = FONT_MAIN
+            ap.font.size = Pt(16)
+            ap.font.bold = True
+            ap.font.color.rgb = C_NAVY_MID
+
+    # Bottom Technical Distinctions Note
+    _card(s, Inches(0.65), Inches(6.48), Inches(12.03), Inches(0.50), fill=C_AMBER_BG, border=C_AMBER)
+    tb_note = s.shapes.add_textbox(Inches(0.82), Inches(6.54), Inches(11.70), Inches(0.40))
+    tf_note = tb_note.text_frame
+    tf_note.word_wrap = True
+    pn = tf_note.paragraphs[0]
+    r1 = pn.add_run()
+    r1.text = "Key Technical Distinctions: "
+    r1.font.name = FONT_MAIN
+    r1.font.size = Pt(9.6)
+    r1.font.bold = True
+    r1.font.color.rgb = C_NAVY
+    r2 = pn.add_run()
+    r2.text = (
+        "Python = language | Streamlit = dashboard framework | Pandas, NumPy, Plotly, Scikit-learn, Joblib, Pytest = Python libraries | "
+        "Open-Meteo = external API | ECMWF IFS = NWP weather model | ERA5 = historical reanalysis | Git/GitHub = version control & remote repo (CPU-only, no GPU)."
+    )
+    r2.font.name = FONT_MAIN
+    r2.font.size = Pt(9.4)
+    r2.font.color.rgb = C_NAVY_MID
+
+    # =========================================================================
+    # SLIDE 6 — DATASETS USED
+    # =========================================================================
+    s = prs.slides.add_slide(blank)
+    _set_bg(s)
+    _header(s, "Data Foundation", "Real Datasets Used Across Utility and Residential Domains", 6)
 
     _card(s, Inches(0.65), Inches(1.35), Inches(5.85), Inches(4.65), accent_top=C_BLUE)
     _add_bullets(
@@ -604,11 +771,11 @@ def build_easy_presentation() -> Path:
     p.font.color.rgb = C_NAVY
 
     # =========================================================================
-    # SLIDE 6 — PHASE I: UTILITY-SCALE INTELLIGENCE
+    # SLIDE 7 — PHASE I: UTILITY-SCALE INTELLIGENCE
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Phase I — Utility-Scale", "Predicting Expected AC Power Across 44 Inverters", 6)
+    _header(s, "Phase I — Utility-Scale", "Predicting Expected AC Power Across 44 Inverters", 7)
 
     _card(s, Inches(0.65), Inches(1.35), Inches(5.65), Inches(3.85), accent_top=C_BLUE)
     _add_bullets(
@@ -639,11 +806,11 @@ def build_easy_presentation() -> Path:
     p.font.color.rgb = C_MUTED
 
     # =========================================================================
-    # SLIDE 7 — HOW CANDIDATE LOSS DETECTION WORKS
+    # SLIDE 8 — HOW CANDIDATE LOSS DETECTION WORKS
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Anomaly Detection", "How Candidate Underperformance Detection Works", 7)
+    _header(s, "Anomaly Detection", "How Candidate Underperformance Detection Works", 8)
 
     # Formula banner (3 cards + equals card)
     boxes = [
@@ -690,11 +857,11 @@ def build_easy_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 8 — RESIDENTIAL SOLAR INTELLIGENCE
+    # SLIDE 9 — RESIDENTIAL SOLAR INTELLIGENCE
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Phase III — Residential", "Weather-Aware Intelligence Across Three Lucknow Homes", 8)
+    _header(s, "Phase III — Residential", "Weather-Aware Intelligence Across Three Lucknow Homes", 9)
 
     res_fig = FIGURES_DIR / "residential_daily_generation_vs_weather.png"
     _card(s, Inches(0.65), Inches(1.35), Inches(7.10), Inches(4.15))
@@ -719,11 +886,11 @@ def build_easy_presentation() -> Path:
     _add_kpi_box(s, Inches(8.83), Inches(5.68), Inches(3.85), Inches(1.18), "Data Quality Discipline", "254 Gaps Flagged", "HOME_003 dropouts not called faults", accent=C_AMBER)
 
     # =========================================================================
-    # SLIDE 9 — MACHINE LEARNING MODELS USED
+    # SLIDE 10 — MACHINE LEARNING MODELS USED
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Algorithms", "Four Models Compared Fairly (Simple English Guide)", 9)
+    _header(s, "Algorithms", "Four Models Compared Fairly (Simple English Guide)", 10)
 
     models_info = [
         ("1. Dummy / Time-of-Day Baseline", "Baseline Reference", "Predicts a simple historical average (or average by hour of day) without using weather. Tells us if ML is actually adding value.", C_MUTED, C_BG),
@@ -769,11 +936,11 @@ def build_easy_presentation() -> Path:
     p.font.color.rgb = C_NAVY
 
     # =========================================================================
-    # SLIDE 10 — HOW WE EVALUATE MACHINE LEARNING
+    # SLIDE 11 — HOW WE EVALUATE MACHINE LEARNING
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Evaluation Rigor", "How We Measure Accuracy Without Cheating (Zero Leakage)", 10)
+    _header(s, "Evaluation Rigor", "How We Measure Accuracy Without Cheating (Zero Leakage)", 11)
 
     _card(s, Inches(0.65), Inches(1.35), Inches(5.85), Inches(5.45), accent_top=C_BLUE)
     _add_bullets(
@@ -803,11 +970,11 @@ def build_easy_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 11 — DAY-AHEAD FORECASTING
+    # SLIDE 12 — DAY-AHEAD FORECASTING
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Operational Forecasting", "From Retrospective ERA5 Diagnostics to Live ECMWF Forecasts", 11)
+    _header(s, "Operational Forecasting", "From Retrospective ERA5 Diagnostics to Live ECMWF Forecasts", 12)
 
     _card(s, Inches(0.65), Inches(1.35), Inches(5.85), Inches(2.55), fill=C_INDIGO_BG, border=C_INDIGO)
     _add_bullets(
@@ -845,11 +1012,11 @@ def build_easy_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 12 — REAL LIVE FORECAST DEMONSTRATION
+    # SLIDE 13 — REAL LIVE FORECAST DEMONSTRATION
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Live System Demonstration", "Verified December 1, 2026 Live ECMWF Forecast Run", 12)
+    _header(s, "Live System Demonstration", "Verified December 1, 2026 Live ECMWF Forecast Run", 13)
 
     _card(s, Inches(0.65), Inches(1.30), Inches(12.03), Inches(4.35))
     _add_picture_fit(s, live_dec1_path, Inches(0.75), Inches(1.38), Inches(11.83), Inches(4.18))
@@ -874,11 +1041,11 @@ def build_easy_presentation() -> Path:
     p1.font.color.rgb = C_NAVY_MID
 
     # =========================================================================
-    # SLIDE 13 — EXPERIMENTAL RESULTS AND ML VALUE
+    # SLIDE 14 — EXPERIMENTAL RESULTS AND ML VALUE
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Empirical Evidence", "Where Machine Learning Adds Value — and Honest Trade-Offs", 13)
+    _header(s, "Empirical Evidence", "Where Machine Learning Adds Value — and Honest Trade-Offs", 14)
 
     ml_fig = FIGURES_DIR / "ml_value_baseline_comparison.png"
     _card(s, Inches(0.65), Inches(1.35), Inches(6.45), Inches(5.45))
@@ -909,11 +1076,11 @@ def build_easy_presentation() -> Path:
     )
 
     # =========================================================================
-    # SLIDE 14 — CONCLUSION, LIMITATIONS & FUTURE SCOPE
+    # SLIDE 15 — CONCLUSION, LIMITATIONS & FUTURE SCOPE
     # =========================================================================
     s = prs.slides.add_slide(blank)
     _set_bg(s)
-    _header(s, "Wrap-Up", "Conclusion, Honest Limitations & Future Work", 14)
+    _header(s, "Wrap-Up", "Conclusion, Honest Limitations & Future Work", 15)
 
     _card(s, Inches(0.65), Inches(1.35), Inches(3.85), Inches(4.55), accent_top=C_EMERALD)
     _add_bullets(

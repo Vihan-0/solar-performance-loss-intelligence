@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Streamlit App](https://img.shields.io/badge/Streamlit-App-FF4B4B.svg)](https://streamlit.io/)
 [![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
-[![Tests: 95 Passing](https://img.shields.io/badge/tests-95%20passing-brightgreen.svg)](tests/)
+[![Tests: 106 Passing](https://img.shields.io/badge/tests-106%20passing-brightgreen.svg)](tests/)
 
 An end-to-end solar intelligence platform designed to:
 1. **Predict Expected AC Power**: Model baseline inverter-level AC generation given weather (irradiance, ambient/module temperature) and system characteristics.
@@ -82,6 +82,28 @@ flowchart TD
         AA & AB --> AC["Interactive Streamlit Application<br/>(app.py - 5 Apple-Inspired Views)"]
     end
 ```
+
+---
+
+## Technology Stack
+
+This platform runs end-to-end in **Python** on standard **CPU-only** hardware (no GPU, no separate React frontend, and no dedicated FastAPI backend). For a complete file-by-file module mapping, see [docs/PROJECT_STRUCTURE_GUIDE.md](docs/PROJECT_STRUCTURE_GUIDE.md).
+
+| Layer | Technology | Type | Verified Role in This Project |
+| :--- | :--- | :--- | :--- |
+| **Core Application** | **Python 3.10+** (verified on `3.13.3`) | Programming Language | Core runtime for data ingestion, feature engineering, ML training, live forecasting, and tests (`src/`, `scripts/`, `app.py`). |
+| **Core Application** | **Streamlit** | Web Dashboard Framework | Renders the 5-page interactive web app (`app.py`, `src/forecast_page.py`, `src/residential_dashboard.py`, `src/ml_value_page.py`) plus headless UI `AppTest`. |
+| **Data & Numerics** | **Pandas** (+ `openpyxl`) | Python Libraries | Loads CSV, Excel (`.xlsx`), and Parquet tables; normalizes dates; validates `(DATE_TIME, PLANT_ID)` joins; builds hourly kWh buckets & gap audits. |
+| **Data & Numerics** | **NumPy** | Python Library | Vectorized arrays, cyclical time encodings, solar elevation/azimuth geometry (`src/solar_geometry.py`), trapezoidal energy integration & metrics. |
+| **Visualization** | **Plotly** & **Matplotlib** | Python Libraries | Interactive zoom/hover dashboard charts (`plotly`) and publication-resolution report/presentation figures & flowcharts (`matplotlib`). |
+| **Machine Learning** | **Scikit-learn** | Python ML Library | Leak-free `Pipeline`/`ColumnTransformer` training & evaluation of `Ridge`, `RandomForestRegressor`, `HistGradientBoostingRegressor`, and `DummyRegressor`. |
+| **Weather & Forecasting** | **Open-Meteo** (+ `requests`) | External Weather REST API | Public HTTP API queried via `requests` for historical archive weather and live/archived single-run forecast JSON (`src/weather.py`, `src/live_forecasting.py`). |
+| **Weather & Forecasting** | **ECMWF IFS HRES** (~9 km) | Global NWP Weather Model | Operational day-ahead weather forecast model (`D-1 06:00 UTC` runs) driving historical backtests and live next-day solar forecasts. |
+| **Weather & Forecasting** | **ERA5** (~11 km) | Historical Reanalysis Dataset | Retrospective past weather reconstruction used strictly for historical residential diagnostics (never for future forecasting). |
+| **Storage & Serialization** | **Parquet** (`pyarrow`), **Joblib**, **JSON** | Formats & Library | Compact typed Parquet time-series tables, serialized `.joblib` ML pipelines for fast inference, and JSON manifests/audit summaries. |
+| **Testing & Version Control** | **Pytest**, **Git** & **GitHub** | Testing, VCS & Remote Host | 106 offline automated unit/leakage/UI tests (`tests/`); local Git branch history (`showcase-v2`) & `.gitignore` privacy controls; GitHub remote repository host (not the app runtime server). |
+
+> **Architecture Distinctions:** Python is the programming language; Streamlit is the web dashboard framework; Pandas, NumPy, Plotly, Matplotlib, Scikit-learn, Joblib, PyArrow, Requests, and Pytest are Python libraries; Open-Meteo is an external REST API; ECMWF IFS HRES is a global NWP forecast model; ERA5 is a historical reanalysis dataset; Git is local version control; and GitHub is the remote code host.
 
 ---
 
@@ -182,7 +204,7 @@ python scripts/verify_energy_arithmetic.py
 ```
 
 ### 4. Run Automated Test Suite
-Run all **78** unit and integration tests across utility data integrity, model diagnostics, explainability, synthetic injection, persistence, dashboard, Phase II residential telemetry, Phase III multi-plant residential ML, and SOLARMAN OpenAPI client:
+Run all **106** unit and integration tests across utility data integrity, model diagnostics, explainability, synthetic injection, persistence, dashboard (`AppTest`), Phase II residential telemetry, Phase III multi-plant residential ML, day-ahead/live ECMWF forecasting, ML value & assistant grounding, and SOLARMAN OpenAPI client:
 ```bash
 pytest -v
 ```
@@ -333,7 +355,7 @@ Phase III introduces an independently trained and evaluated **three-plant reside
 - **HOME_001 Source Reconciliation (Oct 20–26)**: The overlapping 7-day 63-channel inverter CSV (`10 W` resolution, device clock `:02/:07/:12`) is kept strictly as an independent reconciliation and electrical diagnostics reference so it never double-counts against the uniform 6-month portal XLSX stream (`100 W` resolution, `:00/:05/:10`). Canonical 7-day XLSX integral (`131.71 kWh`) reconciles within **`-2.40%`** of the inverter hardware daily counter (`134.94 kWh`).
 
 ### 2. Lucknow ERA5 Weather Alignment & Real Event Investigation
-- **Weather Enrichment** ([reports/residential_weather_analysis.md](reports/residential_weather_analysis.md)): `4,416` hourly Open-Meteo ERA5 reanalysis records per plant (`2026-05-01` → `2026-10-31`, `Asia/Kolkata`, locally cached as Parquet). `HOME_001` maps to Jankipuram ERA5 cell `(26.8893, 80.9202)`; `HOME_002` (Aliganj) and `HOME_003` (explicitly tagged as a **shared representative local weather-grid point**, NOT exact rooftop coordinates) map to `(26.8190, 80.9302)`.
+- **Weather Enrichment** ([reports/residential_weather_analysis.md](reports/residential_weather_analysis.md)): `4,416` hourly Open-Meteo ERA5 reanalysis records per plant (`2026-05-01` → `2026-10-31`, `Asia/Kolkata`, locally cached as Parquet). Each installation maps to its private neighborhood-level Lucknow ERA5 cell (`HOME_003` is explicitly tagged as a **shared representative local weather-grid point**, NOT exact rooftop coordinates).
 - **Sept 25–26, 2026 Three-Home Simultaneous Proof** ([reports/residential_event_investigation.md](reports/residential_event_investigation.md)): All three Lucknow homes collapsed simultaneously during `135–154 mm` of 2-day monsoon rainfall and ~100% cloud cover (`HOME_001`: `0.27` & `0.31`, `HOME_002`: `0.42` & `0.16`, `HOME_003`: `0.47` & `0.49 kWh/kWp`) and recovered cleanly on Sept 28 (`4.25–5.26 kWh/kWp`) → classified **`Weather-consistent low generation`**.
 - **Portfolio-Wide Plant-Day Partition (All 533 Observed Plant-Days, Mutually Exclusive)**: `483` (`90.6%`) **`Normal / within expected operating range`** + **`50` (`9.4%`) flagged unusual plant-days** (`34` `Data-quality or communication issue`, `11` `Insufficient evidence`, `5` `Weather-consistent low generation`, `0` `Unexplained candidate underperformance` dry-sky full days; `483 + 34 + 11 + 5 + 0 = 533`), plus `55` midday zero-output streaks (`>= 30 min`, flagging dry-sky candidate grid outages / anti-islanding trips).
 
@@ -509,7 +531,7 @@ python scripts/run_ml_value_analysis.py
 
 | Deliverable | Link | Purpose |
 | :--- | :--- | :--- |
-| **Easy-to-Explain Evaluation PPT (14 Slides)** | [Adaptive_Solar_Project_Evaluation_Easy_Explain.pptx](presentation/Adaptive_Solar_Project_Evaluation_Easy_Explain.pptx) | Student-friendly B.Tech evaluation deck with clear diagrams & plain-English slides |
+| **Easy-to-Explain Evaluation PPT (15 Slides)** | [Adaptive_Solar_Project_Evaluation_Easy_Explain.pptx](presentation/Adaptive_Solar_Project_Evaluation_Easy_Explain.pptx) | Student-friendly B.Tech evaluation deck with Technology Stack slide, diagrams & plain-English slides |
 | **Detailed Technical Presentation (15 Slides)** | [Adaptive_Solar_Performance_Loss_Intelligence_Evaluation.pptx](presentation/Adaptive_Solar_Performance_Loss_Intelligence_Evaluation.pptx) | Deep academic evaluation deck covering all phases, ablations & QA |
 | **Easy-Explain Speaker Notes** | [project_evaluation_speaker_notes.md](presentation/project_evaluation_speaker_notes.md) | 30–60s natural speaking scripts, terminology guides & likely professor Q&A per slide |
 | **Formal University Project Report (Word)** | [Adaptive_Solar_Performance_Loss_Intelligence_Project_Report.docx](reports/Adaptive_Solar_Performance_Loss_Intelligence_Project_Report.docx) | Editable Times New Roman university-format report (15–20 pages) |
