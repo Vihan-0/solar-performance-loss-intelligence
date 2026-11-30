@@ -167,8 +167,6 @@ def run_anomaly_intelligence():
     # 5. Controlled Synthetic Injection Benchmark
     print("\n[5/6] Executing Controlled Synthetic Injection Benchmark...")
     test_inj = test_df.copy()
-    test_inj["expected_model"] = compute_model_expected_power(pipeline, test_inj, features)
-    test_inj["expected_cohort"] = compute_cohort_expected_power(test_inj, capacities, power_col="AC_POWER_KW")
 
     inverters_p1 = sorted(test_inj[test_inj["PLANT_ID"] == 4135001]["SOURCE_KEY"].unique())
     inv_trip = inverters_p1[0]
@@ -196,7 +194,9 @@ def run_anomaly_intelligence():
     mask_trans_2 = (test_inj["SOURCE_KEY"] == inv_transient_2) & (test_inj["TIMESTAMP"].isin(transient_ts_2))
     test_inj.loc[mask_trans_2, "AC_POWER_KW"] = test_inj.loc[mask_trans_2, "AC_POWER_KW"] * 0.20
 
-    # Run detection on injected test set
+    # Compute baselines & run detection AFTER injecting reductions
+    test_inj["expected_model"] = compute_model_expected_power(pipeline, test_inj, features)
+    test_inj["expected_cohort"] = compute_cohort_expected_power(test_inj, capacities, power_col="AC_POWER_KW")
     test_inj["res_model"], _ = calculate_residuals(test_inj["AC_POWER_KW"], test_inj["expected_model"], min_expected_power=0.050)
     test_inj["res_cohort"], _ = calculate_residuals(test_inj["AC_POWER_KW"], test_inj["expected_cohort"], min_expected_power=0.050)
     test_inj["irr_bin"] = pd.cut(test_inj["IRRADIATION"], bins=IRRADIANCE_BINS, labels=IRRADIANCE_LABELS)

@@ -21,8 +21,14 @@ data/raw/
 data/processed/
 data/external/
 data/home_havells/
+data/residential_portfolio/raw/
+data/residential_portfolio/processed/
+data/residential_portfolio/metadata/*
+!data/residential_portfolio/metadata/plants.template.json
 models/
 *.csv
+*.xlsx
+*.xls
 *.parquet
 *.feather
 *.h5

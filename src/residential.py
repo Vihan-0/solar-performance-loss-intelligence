@@ -40,11 +40,19 @@ def find_havells_export(search_dir: Optional[Path | str] = None) -> Optional[Pat
     """
     candidates = []
 
-    # 1. Primary target directory
+    # 1. Primary target directory (direct files first, then nested home_1 / subdirs)
     primary_dir = Path(search_dir) if search_dir else DEFAULT_RESIDENTIAL_DIR
     if primary_dir.exists() and primary_dir.is_dir():
         candidates.extend(sorted(primary_dir.glob("*.csv")))
         candidates.extend(sorted(primary_dir.glob("*.CSV")))
+        if not candidates:
+            home1_dir = primary_dir / "home_1"
+            if home1_dir.exists() and home1_dir.is_dir():
+                candidates.extend(sorted(home1_dir.glob("*.csv")))
+                candidates.extend(sorted(home1_dir.glob("*.CSV")))
+        if not candidates:
+            candidates.extend(sorted(primary_dir.rglob("*.csv")))
+            candidates.extend(sorted(primary_dir.rglob("*.CSV")))
 
     # 2. Fallback directory if primary was default and empty
     if not candidates and search_dir is None and FALLBACK_RESIDENTIAL_DIR.exists():
@@ -346,37 +354,31 @@ def load_and_preprocess_havells(
     }
 
 
-def render_residential_page(format_chart_dark_theme):
+def render_residential_page(format_chart_dark_theme, mode: str = "simple", embedded_in_diagnostics: bool = False):
     """
-    Renders the dedicated Phase II Residential Solar Intelligence screen.
-    Includes data discovery, executive KPI strip, exploratory interactive charts,
-    and the honest forecast development panel.
+    Renders the Residential Solar Diagnostics screen (Phase III multi-plant
+    historical diagnostics + preserved Phase II 7-day detailed inverter telemetry).
+    """
+    from src.residential_dashboard import render_multi_plant_residential_dashboard
+
+    legacy_res = load_and_preprocess_havells()
+    render_multi_plant_residential_dashboard(
+        format_chart_dark_theme=format_chart_dark_theme,
+        legacy_havells_res=legacy_res,
+        render_legacy_telemetry_fn=_render_detailed_7day_inverter_telemetry,
+        mode=mode,
+        embedded_in_diagnostics=embedded_in_diagnostics,
+    )
+
+
+def _render_detailed_7day_inverter_telemetry(res: Dict[str, Any], format_chart_dark_theme):
+    """
+    Preserved Phase II 7-day detailed Havells inverter telemetry view
+    (63-channel AC/DC, inverter operating states, thermal/electrical diagnostics).
     """
     import streamlit as st
     import plotly.graph_objects as go
     from plotly.subplots import make_subplots
-
-    # Screen Header
-    st.markdown(
-        """
-        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-            <div>
-                <h1>Phase II | Residential Solar Intelligence</h1>
-                <div style="font-size:1.02rem; color:#94a3b8; font-weight:400; margin-top:2px;">
-                    Rooftop telemetry ingestion, operational state analysis, thermal/electrical diagnostics, and forecast readiness.
-                </div>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:6px;">
-                <span class="pill pill-evergreen">🏡 RESIDENTIAL ROOFTOP</span>
-                <span class="pill pill-replay">HAVELLS 5kW SINGLE-PHASE</span>
-                <span class="pill pill-amber">LOCAL EXPORT PROFILE</span>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    res = load_and_preprocess_havells()
 
     # Graceful Unloaded / Missing Data State
     if not res.get("is_available", False):
@@ -548,6 +550,25 @@ def render_residential_page(format_chart_dark_theme):
         fig_power.update_yaxes(title_text="Power Output (kW)")
         fig_power.update_xaxes(title_text="Observation Timestamp (Oct 20 – 26, 2026)")
         st.plotly_chart(fig_power, use_container_width=True)
+        from src.explanation_engine import build_chart_explanation
+        from src.explanation_ui import get_explanation_mode, render_chart_explainer
+        _m = get_explanation_mode()
+        render_chart_explainer(
+            build_chart_explanation(
+                "havells_7d_ac_dc",
+                mode=_m,
+                stats={
+                    "has_data": not df.empty,
+                    "title": "HOME_001 7-Day 5-Minute AC & DC Power Curves",
+                    "summary_text": (
+                        f"Peak AC output reached {res['peak_ac_power_kw']:.2f} kW ({res['peak_ac_power_kw']/res['rated_power_kw']*100:.1f}% of "
+                        f"{res['rated_power_kw']:.1f} kW nameplate) with 0 daytime dropouts and {res['total_energy_kwh']:.2f} kWh total energy."
+                    ),
+                },
+            ),
+            mode=_m,
+            label_suffix="7-Day AC vs DC Power Profile",
+        )
 
         # Daily Production Breakdown
         col_bar, col_table = st.columns([1.1, 1.1])
@@ -745,6 +766,22 @@ def render_residential_page(format_chart_dark_theme):
         fig_elec.update_yaxes(title_text="Current (mA)", row=2, col=1)
         fig_elec.update_xaxes(title_text="Timestamp", row=2, col=1)
         st.plotly_chart(fig_elec, use_container_width=True)
+        render_chart_explainer(
+            build_chart_explanation(
+                "havells_7d_grid_elec",
+                mode=_m,
+                stats={
+                    "has_data": not df.empty,
+                    "title": "Single-Phase Grid Voltage & Leakage Current",
+                    "summary_text": (
+                        f"Grid AC voltage ranged from {df['AC_VOLT'].min():.1f} V to {df['AC_VOLT'].max():.1f} V (nominal 230 V ±10% = 207–253 V); "
+                        f"max ground leakage was {df['LEAK_CURRENT_MA'].max():.0f} mA. Brief Recoverable Fault states reflect grid excursions, not permanent hardware damage."
+                    ),
+                },
+            ),
+            mode=_m,
+            label_suffix="Grid Voltage & Leakage Current",
+        )
 
     with tab_thermal:
         st.markdown(

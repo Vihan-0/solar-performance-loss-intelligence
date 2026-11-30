@@ -1,0 +1,237 @@
+{
+  "study_label": "Detector Ablation Study (Clean Separation Without Altering Underlying Detection Logic)",
+  "feasible": true,
+  "random_state": 42,
+  "representative_inverters": [
+    {
+      "plant_id": 4135001,
+      "source_key": "adLQvlD726eNBSB"
+    },
+    {
+      "plant_id": 4135001,
+      "source_key": "VHMLBKoKgIrUVDU"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "xoJJ8DcxJEcupym"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "81aHJ1q11NBPMrL"
+    }
+  ],
+  "historical_test_ablation": {
+    "A_ml_only": {
+      "label": "Config A: ML Residual Only (+ Persistence)",
+      "mode": "ml_only",
+      "raw_candidate_intervals_pre_persistence": 790,
+      "persistent_alert_intervals": 487,
+      "persistent_alert_hours": 121.75,
+      "persistent_episodes": 41,
+      "affected_inverters_of_44": 19,
+      "persistent_shortfall_kwh_vs_model_baseline": 77.68,
+      "persistent_shortfall_kwh_vs_cohort_baseline": 91.74,
+      "by_plant": {
+        "4135001": {
+          "persistent_intervals": 32,
+          "persistent_alert_hours": 8.0,
+          "persistent_shortfall_kwh_vs_model": 6.04,
+          "loss_percentage_vs_model": 0.61
+        },
+        "4136001": {
+          "persistent_intervals": 455,
+          "persistent_alert_hours": 113.75,
+          "persistent_shortfall_kwh_vs_model": 71.64,
+          "loss_percentage_vs_model": 9.83
+        }
+      }
+    },
+    "B_cohort_only": {
+      "label": "Config B: Peer Cohort Only (+ Persistence)",
+      "mode": "cohort_only",
+      "raw_candidate_intervals_pre_persistence": 745,
+      "persistent_alert_intervals": 587,
+      "persistent_alert_hours": 146.75,
+      "persistent_episodes": 57,
+      "affected_inverters_of_44": 25,
+      "persistent_shortfall_kwh_vs_model_baseline": 83.48,
+      "persistent_shortfall_kwh_vs_cohort_baseline": 103.7,
+      "by_plant": {
+        "4135001": {
+          "persistent_intervals": 45,
+          "persistent_alert_hours": 11.25,
+          "persistent_shortfall_kwh_vs_model": 6.59,
+          "loss_percentage_vs_model": 0.66
+        },
+        "4136001": {
+          "persistent_intervals": 542,
+          "persistent_alert_hours": 135.5,
+          "persistent_shortfall_kwh_vs_model": 76.89,
+          "loss_percentage_vs_model": 10.54
+        }
+      }
+    },
+    "C_combined": {
+      "label": "Config C: Combined ML + Peer (+ Persistence)",
+      "mode": "combined",
+      "raw_candidate_intervals_pre_persistence": 969,
+      "persistent_alert_intervals": 635,
+      "persistent_alert_hours": 158.75,
+      "persistent_episodes": 61,
+      "affected_inverters_of_44": 25,
+      "persistent_shortfall_kwh_vs_model_baseline": 89.44,
+      "persistent_shortfall_kwh_vs_cohort_baseline": 104.42,
+      "by_plant": {
+        "4135001": {
+          "persistent_intervals": 46,
+          "persistent_alert_hours": 11.5,
+          "persistent_shortfall_kwh_vs_model": 6.64,
+          "loss_percentage_vs_model": 0.67
+        },
+        "4136001": {
+          "persistent_intervals": 589,
+          "persistent_alert_hours": 147.25,
+          "persistent_shortfall_kwh_vs_model": 82.8,
+          "loss_percentage_vs_model": 11.36
+        }
+      }
+    }
+  },
+  "historical_overlap_analysis": {
+    "ml_only_exclusive_intervals": 21,
+    "cohort_only_exclusive_intervals": 121,
+    "both_ml_and_cohort_intervals": 466,
+    "combined_synergy_extra_intervals": 27,
+    "ml_only_exclusive_shortfall_kwh": 3.24,
+    "cohort_only_exclusive_shortfall_kwh": 9.04,
+    "both_shortfall_kwh": 74.44,
+    "combined_synergy_extra_shortfall_kwh": 2.72,
+    "widespread_plant_outage_intervals_ge_50pct": 66,
+    "widespread_outage_flagged_by_ml": 11,
+    "widespread_outage_flagged_by_cohort": 0,
+    "widespread_outage_flagged_by_combined": 15
+  },
+  "synthetic_benchmark_ablation": {
+    "A_ml_only": {
+      "label": "Config A: ML Residual Only (+ Persistence)",
+      "mode": "ml_only",
+      "total_injected_events": 240,
+      "transient_lt_45m_suppressed": 96,
+      "transient_lt_45m_injected": 96,
+      "transient_suppression_rate_pct": 100.0,
+      "persistent_ge_45m_detected": 75,
+      "persistent_ge_45m_injected": 144,
+      "persistent_detection_rate_pct": 52.08,
+      "mean_detection_delay_minutes": 47.4,
+      "mean_trigger_timestamp_lag_minutes": 32.4,
+      "total_flagged_shortfall_kwh": 32.352,
+      "persistent_by_severity_pct": {
+        "20": {
+          "injected": 36,
+          "detected": 9,
+          "detection_rate_pct": 25.0,
+          "mean_delay_minutes": 55.0
+        },
+        "40": {
+          "injected": 36,
+          "detected": 18,
+          "detection_rate_pct": 50.0,
+          "mean_delay_minutes": 45.0
+        },
+        "60": {
+          "injected": 36,
+          "detected": 19,
+          "detection_rate_pct": 52.78,
+          "mean_delay_minutes": 45.0
+        },
+        "80": {
+          "injected": 36,
+          "detected": 29,
+          "detection_rate_pct": 80.56,
+          "mean_delay_minutes": 48.1
+        }
+      }
+    },
+    "B_cohort_only": {
+      "label": "Config B: Peer Cohort Only (+ Persistence)",
+      "mode": "cohort_only",
+      "total_injected_events": 240,
+      "transient_lt_45m_suppressed": 96,
+      "transient_lt_45m_injected": 96,
+      "transient_suppression_rate_pct": 100.0,
+      "persistent_ge_45m_detected": 125,
+      "persistent_ge_45m_injected": 144,
+      "persistent_detection_rate_pct": 86.81,
+      "mean_detection_delay_minutes": 45.6,
+      "mean_trigger_timestamp_lag_minutes": 30.6,
+      "total_flagged_shortfall_kwh": 40.313,
+      "persistent_by_severity_pct": {
+        "20": {
+          "injected": 36,
+          "detected": 25,
+          "detection_rate_pct": 69.44,
+          "mean_delay_minutes": 48.0
+        },
+        "40": {
+          "injected": 36,
+          "detected": 32,
+          "detection_rate_pct": 88.89,
+          "mean_delay_minutes": 45.0
+        },
+        "60": {
+          "injected": 36,
+          "detected": 33,
+          "detection_rate_pct": 91.67,
+          "mean_delay_minutes": 45.0
+        },
+        "80": {
+          "injected": 36,
+          "detected": 35,
+          "detection_rate_pct": 97.22,
+          "mean_delay_minutes": 45.0
+        }
+      }
+    },
+    "C_combined": {
+      "label": "Config C: Combined ML + Peer (+ Persistence)",
+      "mode": "combined",
+      "total_injected_events": 240,
+      "transient_lt_45m_suppressed": 96,
+      "transient_lt_45m_injected": 96,
+      "transient_suppression_rate_pct": 100.0,
+      "persistent_ge_45m_detected": 125,
+      "persistent_ge_45m_injected": 144,
+      "persistent_detection_rate_pct": 86.81,
+      "mean_detection_delay_minutes": 45.6,
+      "mean_trigger_timestamp_lag_minutes": 30.6,
+      "total_flagged_shortfall_kwh": 40.364,
+      "persistent_by_severity_pct": {
+        "20": {
+          "injected": 36,
+          "detected": 25,
+          "detection_rate_pct": 69.44,
+          "mean_delay_minutes": 48.0
+        },
+        "40": {
+          "injected": 36,
+          "detected": 32,
+          "detection_rate_pct": 88.89,
+          "mean_delay_minutes": 45.0
+        },
+        "60": {
+          "injected": 36,
+          "detected": 33,
+          "detection_rate_pct": 91.67,
+          "mean_delay_minutes": 45.0
+        },
+        "80": {
+          "injected": 36,
+          "detected": 35,
+          "detection_rate_pct": 97.22,
+          "mean_delay_minutes": 45.0
+        }
+      }
+    }
+  },
+  "scientific_caution": "Differences in historical alert counts and shortfall across Configurations A, B, and C reflect detector coverage and structural complementarity, NOT proven superiority in real-world fault-detection accuracy, because historical ground-truth fault labels do not exist."
+}

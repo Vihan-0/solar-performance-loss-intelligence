@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.1",
+  "description": "Local residential solar installation registry template. Copy to `plants.json` (gitignored) and populate approximate neighborhood coordinates only — never enter exact street addresses or personal names. Keep unknown inverter AC ratings, tilt, and azimuth explicitly null.",
+  "installations": [
+    {
+      "plant_id": "HOME_001",
+      "display_name": "HOME_001 — 5 kWp Rooftop (Example Site A)",
+      "system_type": "residential_rooftop_on_grid",
+      "installed_dc_kwp": 5.0,
+      "inverter_ac_kw": 5.0,
+      "inverter_manufacturer": "Havells",
+      "inverter_model": "GTi 5.0 kW Single-Phase (Example)",
+      "latitude": 26.928,
+      "longitude": 80.944,
+      "coordinate_source_type": "approximate_neighborhood",
+      "coordinate_precision_note": "Approximate neighborhood center (~110 m / 3 decimal places); not exact home address",
+      "city": "Lucknow",
+      "region": "Uttar Pradesh, India",
+      "neighborhood": "Example Locality A",
+      "timezone": "Asia/Kolkata",
+      "panel_tilt_deg": null,
+      "panel_azimuth_deg": null,
+      "has_battery": false,
+      "shading_notes": "Unknown / not surveyed",
+      "nominal_sampling_minutes": 5,
+      "source_directories": [
+        "data/home_havells/raw/home_1"
+      ]
+    },
+    {
+      "plant_id": "HOME_002",
+      "display_name": "HOME_002 — 3 kWp Rooftop (Example Site B)",
+      "system_type": "residential_rooftop_on_grid",
+      "installed_dc_kwp": 3.0,
+      "inverter_ac_kw": null,
+      "inverter_manufacturer": "Unknown",
+      "inverter_model": "Unknown",
+      "latitude": 26.843,
+      "longitude": 80.924,
+      "coordinate_source_type": "approximate_neighborhood",
+      "coordinate_precision_note": "Approximate neighborhood center; inverter AC rating unknown (do not assume AC == DC)",
+      "city": "Lucknow",
+      "region": "Uttar Pradesh, India",
+      "neighborhood": "Example Locality B",
+      "timezone": "Asia/Kolkata",
+      "panel_tilt_deg": null,
+      "panel_azimuth_deg": null,
+      "has_battery": false,
+      "shading_notes": "Unknown / not surveyed",
+      "nominal_sampling_minutes": 5,
+      "source_directories": [
+        "data/home_havells/raw/home_2"
+      ]
+    },
+    {
+      "plant_id": "HOME_003",
+      "display_name": "HOME_003 — 3 kWp Rooftop (Example Site C)",
+      "system_type": "residential_rooftop_on_grid",
+      "installed_dc_kwp": 3.0,
+      "inverter_ac_kw": null,
+      "inverter_manufacturer": "Unknown",
+      "inverter_model": "Unknown",
+      "latitude": 26.843,
+      "longitude": 80.924,
+      "coordinate_source_type": "representative_shared_grid_point",
+      "coordinate_precision_note": "Representative local weather-grid point shared with HOME_002 (not precise rooftop coordinates)",
+      "city": "Lucknow",
+      "region": "Uttar Pradesh, India",
+      "neighborhood": "Example Locality C (Shared Representative Grid Point)",
+      "timezone": "Asia/Kolkata",
+      "panel_tilt_deg": null,
+      "panel_azimuth_deg": null,
+      "has_battery": false,
+      "shading_notes": "Unknown / not surveyed",
+      "nominal_sampling_minutes": 5,
+      "source_directories": [
+        "data/home_havells/raw/home_3"
+      ]
+    }
+  ]
+}

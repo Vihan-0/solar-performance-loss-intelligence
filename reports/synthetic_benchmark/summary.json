@@ -1,0 +1,313 @@
+{
+  "benchmark_label": "Synthetic Benchmark Results (Controlled In-Memory Power Reductions \u2014 NOT Real-World Fault-Detection Accuracy)",
+  "detector_mode": "combined",
+  "random_state": 42,
+  "persistence_threshold_intervals": 3,
+  "persistence_threshold_minutes": 45,
+  "severities_pct": [
+    20,
+    40,
+    60,
+    80
+  ],
+  "durations_minutes": [
+    15,
+    30,
+    45,
+    60,
+    90
+  ],
+  "representative_inverters": [
+    {
+      "plant_id": 4135001,
+      "source_key": "adLQvlD726eNBSB"
+    },
+    {
+      "plant_id": 4135001,
+      "source_key": "VHMLBKoKgIrUVDU"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "xoJJ8DcxJEcupym"
+    },
+    {
+      "plant_id": 4136001,
+      "source_key": "81aHJ1q11NBPMrL"
+    }
+  ],
+  "overall_synthetic_summary": {
+    "total_injected_events": 240,
+    "total_detected_events": 125,
+    "total_suppressed_events": 115,
+    "transient_lt_45m_injected": 96,
+    "transient_lt_45m_detected": 0,
+    "transient_lt_45m_suppressed": 96,
+    "transient_suppression_rate_pct": 100.0,
+    "persistent_ge_45m_injected": 144,
+    "persistent_ge_45m_detected": 125,
+    "persistent_ge_45m_suppressed": 19,
+    "persistent_detection_rate_pct": 86.81,
+    "mean_detection_delay_minutes_ge_45m": 45.6,
+    "mean_trigger_timestamp_lag_minutes_ge_45m": 30.6
+  },
+  "grid_matrix": [
+    {
+      "severity_pct": 20,
+      "duration_minutes": 15,
+      "duration_intervals": 1,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 20,
+      "duration_minutes": 30,
+      "duration_intervals": 2,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 20,
+      "duration_minutes": 45,
+      "duration_intervals": 3,
+      "injected_events": 12,
+      "detected_events": 8,
+      "suppressed_events": 4,
+      "detection_rate_pct": 66.67,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 20,
+      "duration_minutes": 60,
+      "duration_intervals": 4,
+      "injected_events": 12,
+      "detected_events": 9,
+      "suppressed_events": 3,
+      "detection_rate_pct": 75.0,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 20,
+      "duration_minutes": 90,
+      "duration_intervals": 6,
+      "injected_events": 12,
+      "detected_events": 8,
+      "suppressed_events": 4,
+      "detection_rate_pct": 66.67,
+      "mean_detection_delay_minutes": 54.38
+    },
+    {
+      "severity_pct": 40,
+      "duration_minutes": 15,
+      "duration_intervals": 1,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 40,
+      "duration_minutes": 30,
+      "duration_intervals": 2,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 40,
+      "duration_minutes": 45,
+      "duration_intervals": 3,
+      "injected_events": 12,
+      "detected_events": 12,
+      "suppressed_events": 0,
+      "detection_rate_pct": 100.0,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 40,
+      "duration_minutes": 60,
+      "duration_intervals": 4,
+      "injected_events": 12,
+      "detected_events": 10,
+      "suppressed_events": 2,
+      "detection_rate_pct": 83.33,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 40,
+      "duration_minutes": 90,
+      "duration_intervals": 6,
+      "injected_events": 12,
+      "detected_events": 10,
+      "suppressed_events": 2,
+      "detection_rate_pct": 83.33,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 60,
+      "duration_minutes": 15,
+      "duration_intervals": 1,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 60,
+      "duration_minutes": 30,
+      "duration_intervals": 2,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 60,
+      "duration_minutes": 45,
+      "duration_intervals": 3,
+      "injected_events": 12,
+      "detected_events": 12,
+      "suppressed_events": 0,
+      "detection_rate_pct": 100.0,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 60,
+      "duration_minutes": 60,
+      "duration_intervals": 4,
+      "injected_events": 12,
+      "detected_events": 11,
+      "suppressed_events": 1,
+      "detection_rate_pct": 91.67,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 60,
+      "duration_minutes": 90,
+      "duration_intervals": 6,
+      "injected_events": 12,
+      "detected_events": 10,
+      "suppressed_events": 2,
+      "detection_rate_pct": 83.33,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 80,
+      "duration_minutes": 15,
+      "duration_intervals": 1,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 80,
+      "duration_minutes": 30,
+      "duration_intervals": 2,
+      "injected_events": 12,
+      "detected_events": 0,
+      "suppressed_events": 12,
+      "detection_rate_pct": 0.0,
+      "mean_detection_delay_minutes": null
+    },
+    {
+      "severity_pct": 80,
+      "duration_minutes": 45,
+      "duration_intervals": 3,
+      "injected_events": 12,
+      "detected_events": 12,
+      "suppressed_events": 0,
+      "detection_rate_pct": 100.0,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 80,
+      "duration_minutes": 60,
+      "duration_intervals": 4,
+      "injected_events": 12,
+      "detected_events": 11,
+      "suppressed_events": 1,
+      "detection_rate_pct": 91.67,
+      "mean_detection_delay_minutes": 45.0
+    },
+    {
+      "severity_pct": 80,
+      "duration_minutes": 90,
+      "duration_intervals": 6,
+      "injected_events": 12,
+      "detected_events": 12,
+      "suppressed_events": 0,
+      "detection_rate_pct": 100.0,
+      "mean_detection_delay_minutes": 45.0
+    }
+  ],
+  "unmodified_historical_alert_frequency": {
+    "interpretation_warning": "An alert on unmodified historical telemetry is NOT automatically a false positive because physical maintenance logs and ground-truth fault labels are unavailable. These counts report baseline operational alert volume on unmodified held-out test data.",
+    "fleet_daylight_intervals": 16236,
+    "fleet_persistent_alert_intervals": 635,
+    "fleet_persistent_alert_hours": 158.75,
+    "fleet_alert_rate_pct_of_daylight": 3.91,
+    "by_plant": {
+      "4135001": {
+        "daylight_intervals": 7986,
+        "persistent_alert_intervals": 46,
+        "persistent_alert_hours": 11.5,
+        "alert_rate_pct_of_daylight": 0.58
+      },
+      "4136001": {
+        "daylight_intervals": 8250,
+        "persistent_alert_intervals": 589,
+        "persistent_alert_hours": 147.25,
+        "alert_rate_pct_of_daylight": 7.14
+      }
+    },
+    "by_representative_inverter": [
+      {
+        "plant_id": 4135001,
+        "source_key": "adLQvlD726eNBSB",
+        "daylight_intervals": 363,
+        "persistent_alert_intervals": 0,
+        "alert_rate_pct_of_daylight": 0.0
+      },
+      {
+        "plant_id": 4135001,
+        "source_key": "VHMLBKoKgIrUVDU",
+        "daylight_intervals": 363,
+        "persistent_alert_intervals": 0,
+        "alert_rate_pct_of_daylight": 0.0
+      },
+      {
+        "plant_id": 4136001,
+        "source_key": "xoJJ8DcxJEcupym",
+        "daylight_intervals": 375,
+        "persistent_alert_intervals": 0,
+        "alert_rate_pct_of_daylight": 0.0
+      },
+      {
+        "plant_id": 4136001,
+        "source_key": "81aHJ1q11NBPMrL",
+        "daylight_intervals": 375,
+        "persistent_alert_intervals": 0,
+        "alert_rate_pct_of_daylight": 0.0
+      }
+    ]
+  },
+  "delay_definition": "detection_delay_minutes = (first_trigger_offset + 1) * 15 min, representing total cumulative anomalous exposure before the >=3-interval persistence filter fires (theoretical floor = 45.0 min). trigger_timestamp_lag_minutes = first_trigger_offset * 15 min (elapsed clock delta from first anomalous timestamp t0 to triggering timestamp t_trigger; theoretical floor = 30.0 min).",
+  "limitations": [
+    "Synthetic multiplicative step-drop reductions test algorithmic sensitivity and persistence filtering; they do not replicate complex real-world failure physics (progressive soiling ramps, intermittent arc faults, MPPT hunting, or inverter clipping).",
+    "Synthetic benchmark detection rates must NEVER be reported as real-world fault-detection accuracy because historical SCADA telemetry lacks ground-truth maintenance labels.",
+    "Injection windows were sampled from active daytime periods (IRRADIATION >= 0.30 kW/m\u00b2, pre-injection power >= 0.20 kW) without pre-existing anomalies; low-light dawn/dusk reductions are smaller in absolute kW and harder to detect above the 30 W threshold floor.",
+    "Unmodified historical alert counts reflect candidate underperformance frequency, not verified false positives, because true underlying faults in the historical week are unlabeled."
+  ]
+}

@@ -183,17 +183,17 @@ tb_c3 = s1.shapes.add_textbox(Inches(8.91), card_y + Inches(0.15), card_w - Inch
 tf_c3 = tb_c3.text_frame
 tf_c3.word_wrap = True
 p1 = tf_c3.paragraphs[0]
-p1.text = "PHASE III • PLANNED ROADMAP"
+p1.text = "PHASE III • IMPLEMENTED & AUDITED"
 p1.font.size = Pt(10)
 p1.font.bold = True
 p1.font.color.rgb = COLOR_AMBER
 p2 = tf_c3.add_paragraph()
-p2.text = "Forecasting & Live Inverters"
+p2.text = "3-Home ML, Day-Ahead IFS & XAI"
 p2.font.size = Pt(14)
 p2.font.bold = True
 p2.font.color.rgb = COLOR_TEXT_PRIMARY
 p3 = tf_c3.add_paragraph()
-p3.text = "NWP day-ahead solar forecasting, localized cloud modeling, and authorized Modbus/Cloud live inverter ingestion."
+p3.text = "3 Lucknow rooftops (11 kWp), archived ECMWF IFS day-ahead forecasting, empirical intervals, ML-value ablations & grounded assistant."
 p3.font.size = Pt(10.5)
 p3.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -201,7 +201,7 @@ p3.font.color.rgb = COLOR_TEXT_MUTED
 meta_box = s1.shapes.add_textbox(Inches(1.0), Inches(6.5), Inches(11.3), Inches(0.4))
 tf_m = meta_box.text_frame
 p_m = tf_m.paragraphs[0]
-p_m.text = "Department of Computer Science & Engineering • Academic Project Defense • 46 Automated Unit Tests Passing"
+p_m.text = "Department of Computer Science & Engineering • Final Academic Showcase Defense • Chronologically Validated & Audited"
 p_m.font.size = Pt(11)
 p_m.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -605,26 +605,24 @@ p.text = "Evaluated on 16,236 unseen chronological daylight observations:"
 p.font.size = Pt(11)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
-# Add formatted table inside slide
-table_shape = s5.shapes.add_table(7, 6, Inches(6.1), Inches(2.3), Inches(6.2), Inches(2.6))
+# Add formatted table inside slide (4-Model Benchmark: Validation Selection vs Held-Out Test)
+table_shape = s5.shapes.add_table(5, 6, Inches(6.1), Inches(2.25), Inches(6.2), Inches(2.25))
 table = table_shape.table
 
 # Set column widths
-table.columns[0].width = Inches(2.2)
-table.columns[1].width = Inches(0.8)
-table.columns[2].width = Inches(0.8)
-table.columns[3].width = Inches(0.8)
-table.columns[4].width = Inches(0.8)
-table.columns[5].width = Inches(0.8)
+table.columns[0].width = Inches(1.9)
+table.columns[1].width = Inches(0.86)
+table.columns[2].width = Inches(0.86)
+table.columns[3].width = Inches(0.86)
+table.columns[4].width = Inches(0.86)
+table.columns[5].width = Inches(0.86)
 
-headers = ["Model Pipeline", "Val MAE", "Test MAE", "Test RMSE", "Test R²", "Test WAPE"]
+headers = ["Model Pipeline", "Val MAE", "Val R²", "Test MAE", "Test R²", "Test WAPE"]
 rows = [
-    ["Baseline (RandomForest)*", "0.1055 kW", "0.0704 kW", "0.1704 kW", "0.7337", "16.46%"],
-    ["Enriched (RandomForest)", "0.1076 kW", "0.0708 kW", "0.1660 kW", "0.7473", "16.56%"],
-    ["Baseline (HistGBR)", "0.1073 kW", "0.0699 kW", "0.1646 kW", "0.7515", "16.35%"],
-    ["Enriched (HistGBR)", "0.1105 kW", "0.0735 kW", "0.1634 kW", "0.7550", "17.19%"],
-    ["Baseline (Ridge)", "0.1257 kW", "0.1120 kW", "0.1814 kW", "0.6982", "26.18%"],
-    ["Enriched (Ridge)", "0.1287 kW", "0.1158 kW", "0.1817 kW", "0.6972", "27.08%"],
+    ["Random Forest*", "0.1055 kW", "0.7210", "0.0704 kW", "0.7337", "16.46%"],
+    ["HistGBR", "0.1092 kW", "0.7181", "0.0699 kW", "0.7515", "16.35%"],
+    ["Ridge Regression", "0.1481 kW", "0.6021", "0.1120 kW", "0.6982", "26.18%"],
+    ["Dummy (Mean)", "0.3548 kW", "-0.0051", "0.2901 kW", "-0.0614", "67.83%"],
 ]
 
 for col_idx, h in enumerate(headers):
@@ -659,7 +657,7 @@ p.font.size = Pt(10.5)
 p.font.bold = True
 p.font.color.rgb = COLOR_EMERALD
 p = tf_cap.add_paragraph()
-p.text = "1. Lowest Validation Error (0.1055 kW MAE): Model selection strictly followed validation ranking without looking at test labels.\n2. Recomputed Test MAE of 70.4 W is just 4.7% of inverter nameplate capacity.\n3. R² of 0.7337 reflects strong predictive fidelity under highly dynamic solar conditions."
+p.text = "1. Lowest Validation MAE (0.1055 kW) & Highest Val R² (0.7210): Selected strictly on validation split.\n2. Honest Retention: HistGBR scored 0.5 W lower on Test MAE (0.0699 vs 0.0704 kW), but selection was NOT altered on test results to prevent selection leakage.\n3. Plant Disparity Explained: Plant 1 Test R² = 0.9630 (WAPE 5.94%) vs Plant 2 R² = 0.3812 due to 27.9% high-sun near-zero outages."
 p.font.size = Pt(9.5)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -881,11 +879,97 @@ for idx, (val, title, desc, color) in enumerate(kpis):
     p.font.color.rgb = COLOR_TEXT_MUTED
 
 # =============================================================================
+# SLIDE 6B: MODEL EXPLAINABILITY & DIAGNOSTICS (UPGRADE SHOWCASE)
+# =============================================================================
+s6b = prs.slides.add_slide(blank_layout)
+set_slide_background(s6b)
+add_header(s6b, "Explainability & Deep Diagnostics", "Permutation Importance & Plant-Level Error Anatomy")
+
+# Left: Permutation Feature Importance Figure
+add_card(s6b, Inches(0.8), Inches(1.45), Inches(5.75), Inches(5.55))
+fi_img = FIGURES_DIR / "feature_importance.png"
+if fi_img.exists():
+    s6b.shapes.add_picture(str(fi_img), Inches(0.95), Inches(1.6), Inches(5.45), Inches(3.05))
+tb_fi = s6b.shapes.add_textbox(Inches(1.0), Inches(4.75), Inches(5.35), Inches(2.15))
+tf_fi = tb_fi.text_frame
+tf_fi.word_wrap = True
+p = tf_fi.paragraphs[0]
+p.text = "VALIDATION PERMUTATION IMPORTANCE (MAE SCORING)"
+p.font.size = Pt(10.5)
+p.font.bold = True
+p.font.color.rgb = COLOR_AMBER
+p = tf_fi.add_paragraph()
+p.text = "• #1 IRRADIATION (+0.3079 kW / +292% MAE): Dominant physical driver.\n• #2 PLANT_ID (+0.0297 kW) & #3 SOURCE_KEY (+0.0194 kW): Capture plant outage prevalence & inverter capacities.\n• #4 AMBIENT_TEMP (+0.0039 kW) & #5 TEMP_DIFF (+0.0031 kW): Thermal context (shared signal with MODULE_TEMP).\n• Caveat: Measures predictive dependence, NOT causation. day_of_year = 0.0000 kW because validation dates sit past the training cutoff."
+p.font.size = Pt(9.3)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# Right: Actual vs Predicted Figure
+add_card(s6b, Inches(6.78), Inches(1.45), Inches(5.75), Inches(5.55))
+avp_img = FIGURES_DIR / "diagnostics_actual_vs_predicted.png"
+if avp_img.exists():
+    s6b.shapes.add_picture(str(avp_img), Inches(6.93), Inches(1.6), Inches(5.45), Inches(2.65))
+tb_avp = s6b.shapes.add_textbox(Inches(6.98), Inches(4.4), Inches(5.35), Inches(2.5))
+tf_avp = tb_avp.text_frame
+tf_avp.word_wrap = True
+p = tf_avp.paragraphs[0]
+p.text = "HONEST DIAGNOSTIC EXPLANATION (NO HIDDEN POOR RESULTS)"
+p.font.size = Pt(10.5)
+p.font.bold = True
+p.font.color.rgb = COLOR_CYAN
+p = tf_avp.add_paragraph()
+p.text = "• Plant 1 (4135001): MAE = 0.0299 kW, R² = 0.9630, WAPE = 5.94%.\n• Plant 2 (4136001): MAE = 0.1096 kW, R² = 0.3812, WAPE = 30.94%.\n• Root Cause: 27.9% of Plant 2 high-sun test rows drop to <=50 W while the weather model expects 0.5–1.3 kW (vertical cluster at x=0).\n• Four Plant 2 inverters have negative Test R² (-0.566 to -0.103) and rank #1–#4 in operational shortfall urgency."
+p.font.size = Pt(9.3)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# =============================================================================
+# SLIDE 7B: SYNTHETIC ANOMALY BENCHMARK & DETECTOR ABLATION
+# =============================================================================
+s7b = prs.slides.add_slide(blank_layout)
+set_slide_background(s7b)
+add_header(s7b, "Experimental Validation & Ablation", "240-Event Synthetic Sweep & Dual-Baseline Complementarity")
+
+# Left: Synthetic Sensitivity Heatmap
+add_card(s7b, Inches(0.8), Inches(1.45), Inches(5.75), Inches(5.55))
+hm_img = FIGURES_DIR / "synthetic_sensitivity_heatmap.png"
+if hm_img.exists():
+    s7b.shapes.add_picture(str(hm_img), Inches(0.95), Inches(1.6), Inches(5.45), Inches(3.0))
+tb_hm = s7b.shapes.add_textbox(Inches(1.0), Inches(4.7), Inches(5.35), Inches(2.2))
+tf_hm = tb_hm.text_frame
+tf_hm.word_wrap = True
+p = tf_hm.paragraphs[0]
+p.text = "SYNTHETIC BENCHMARK (NOT REAL-WORLD ACCURACY)"
+p.font.size = Pt(10.5)
+p.font.bold = True
+p.font.color.rgb = COLOR_EMERALD
+p = tf_hm.add_paragraph()
+p.text = "• Grid: -20/-40/-60/-80% x 15/30/45/60/90m (240 daytime events, 4 inverters, seed=42, isolated in-memory copy).\n• Transient (<45m): 96/96 (100.0%) suppressed — zero nuisance triggers.\n• Persistent (>=45m): 125/144 (86.8%) detected; 45.6m mean delay.\n• Unmodified Historical Alerts: 635/16,236 intervals (3.91% daylight) — candidate alert frequency, NOT false-positive rate."
+p.font.size = Pt(9.2)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# Right: Detector Ablation Study
+add_card(s7b, Inches(6.78), Inches(1.45), Inches(5.75), Inches(5.55))
+ab_img = FIGURES_DIR / "detector_ablation.png"
+if ab_img.exists():
+    s7b.shapes.add_picture(str(ab_img), Inches(6.93), Inches(1.6), Inches(5.45), Inches(2.4))
+tb_ab = s7b.shapes.add_textbox(Inches(6.98), Inches(4.15), Inches(5.35), Inches(2.75))
+tf_ab = tb_ab.text_frame
+tf_ab.word_wrap = True
+p = tf_ab.paragraphs[0]
+p.text = "DETECTOR ABLATION: WHY BOTH BASELINES ARE NEEDED"
+p.font.size = Pt(10.5)
+p.font.bold = True
+p.font.color.rgb = COLOR_AMBER
+p = tf_ab.add_paragraph()
+p.text = "• Config A (ML Only): 77.68 kWh (121.8h), 52.1% synthetic >=45m detection; flags 11/66 broad low-output inv-ints (63/66 pre-pers).\n• Config B (Peer Cohort Only): 83.48 kWh (146.8h), 86.8% synthetic >=45m detection; flags 0/66 broad low-output inv-ints (peer median collapses).\n• Config C (Combined OR + Persistence): 89.44 kWh (158.8h), 86.8% synthetic detection; flags 15/66 broad low-output inv-ints (heuristic subset, not labeled faults)."
+p.font.size = Pt(9.2)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# =============================================================================
 # SLIDE 8: WORKING PROTOTYPE DEMONSTRATION
 # =============================================================================
 s8 = prs.slides.add_slide(blank_layout)
 set_slide_background(s8)
-add_header(s8, "Working Prototype Demonstration", "Interactive Streamlit Operations Dashboard (6 Views)")
+add_header(s8, "Working Prototype Demonstration", "Interactive Streamlit Operations Dashboard (8 Views)")
 
 # 4 Image Cards in a 2x2 grid displaying actual verified screenshots
 img_w = Inches(5.6)
@@ -995,7 +1079,198 @@ p.font.size = Pt(9.5)
 p.font.color.rgb = COLOR_AMBER
 
 # =============================================================================
-# SLIDE 10: CONCLUSION, ROADMAP & QUESTIONS
+# SLIDE 12: PHASE III — MULTI-PLANT RESIDENTIAL ML & STORM FORENSICS
+# =============================================================================
+s_res3 = prs.slides.add_slide(blank_layout)
+set_slide_background(s_res3)
+add_header(
+    s_res3,
+    "Phase III: Multi-Plant Residential ML & Storm Forensics",
+    "Independent Rooftop Engine · HOME_001 (59 Days, Lucknow) + Open-Meteo ERA5",
+)
+
+# Left Card: Daily Generation vs ERA5 Weather Chart + Storm Forensic Finding
+add_card(s_res3, Inches(0.6), Inches(1.45), Inches(6.2), Inches(5.55))
+fig_res_w = FIGURES_DIR / "residential_daily_generation_vs_weather.png"
+if fig_res_w.exists():
+    s_res3.shapes.add_picture(str(fig_res_w), Inches(0.75), Inches(1.62), width=Inches(5.9))
+
+tb_rw = s_res3.shapes.add_textbox(Inches(0.8), Inches(4.95), Inches(5.8), Inches(1.95))
+tf_rw = tb_rw.text_frame
+tf_rw.word_wrap = True
+p = tf_rw.paragraphs[0]
+p.text = "THREE-PLANT AUDIT & SEPT 25-26 CROSS-HOME PROOF"
+p.font.size = Pt(10.5)
+p.font.bold = True
+p.font.color.rgb = COLOR_AMBER
+
+p = tf_rw.add_paragraph()
+p.text = (
+    "• 3 Lucknow rooftops (May-Oct 2026): HOME_001 (5 kWp, 182 d, 3,495 kWh),\n"
+    "  HOME_002 (3 kWp, 184 d, 2,245 kWh), HOME_003 (3 kWp, 167 d, 1,988 kWh).\n"
+    "• HOME_001 <-> HOME_002 daily specific-yield correlation: r = 0.9624.\n"
+    "• Sept 25-26 Storm (135-154 mm rain, 100% cloud): ALL 3 homes collapsed\n"
+    "  simultaneously (0.16-0.49 kWh/kWp) and rebounded Sept 28 (4.25-5.26)\n"
+    "  -> Weather-consistent low generation, no confirmed hardware fault."
+)
+p.font.size = Pt(9.3)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# Right Card: Three-Plant LOPO & Per-Plant Temporal ML
+add_card(s_res3, Inches(7.0), Inches(1.45), Inches(5.73), Inches(5.55))
+fig_res_lopo = FIGURES_DIR / "residential_cross_plant_lopo.png"
+if fig_res_lopo.exists():
+    s_res3.shapes.add_picture(str(fig_res_lopo), Inches(7.15), Inches(1.62), width=Inches(5.43))
+
+tb_rb = s_res3.shapes.add_textbox(Inches(7.2), Inches(4.45), Inches(5.33), Inches(2.45))
+tf_rb = tb_rb.text_frame
+tf_rb.word_wrap = True
+p = tf_rb.paragraphs[0]
+p.text = "EXP A (TEMPORAL) & EXP B (3-PLANT LEAVE-ONE-PLANT-OUT)"
+p.font.size = Pt(10.2)
+p.font.bold = True
+p.font.color.rgb = COLOR_EMERALD
+
+p = tf_rb.add_paragraph()
+p.text = (
+    "• Exp A (May-Aug train / Sept val / Oct test, independent per plant):\n"
+    "  HOME_001 HistGBR R²=0.852 | HOME_002 Ridge R²=0.844 | HOME_003 R²=0.749.\n"
+    "• Exp B (Zero-leakage Leave-One-Plant-Out across 6,518 daylight hours):\n"
+    "  Test HOME_003 R²=0.882 (5.96% DC) | Test HOME_002 R²=0.884 (5.24% DC)\n"
+    "  Test HOME_001 [3->5 kWp transfer!] R²=0.892 (5.13% DC, WAPE 17.2%).\n"
+    "• Honest Caveat: N=3 single-city rooftops do not prove market-wide transfer.\n"
+    "• Phase I Utility Model Untouched (Test MAE = 0.0704 kW, R² = 0.7337)."
+)
+p.font.size = Pt(9.2)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# =============================================================================
+# SLIDE 13: DAY-AHEAD FORECASTING (ECMWF IFS HRES), UNCERTAINTY & INSTALLER PORTFOLIO
+# =============================================================================
+s_da = prs.slides.add_slide(blank_layout)
+set_slide_background(s_da)
+add_header(
+    s_da,
+    "Day-Ahead Residential Forecasting & Installer Portfolio",
+    "Archived ECMWF IFS HRES Single Runs (Issue D-1 18:00 IST) · Empirical Uncertainty · 11 kWp Fleet",
+)
+
+# Left Card: Day-Ahead Uncertainty Fan & 24h Curve
+add_card(s_da, Inches(0.6), Inches(1.45), Inches(6.2), Inches(5.55))
+fig_da_unc = FIGURES_DIR / "day_ahead_uncertainty_fan.png"
+if fig_da_unc.exists():
+    s_da.shapes.add_picture(str(fig_da_unc), Inches(0.75), Inches(1.62), width=Inches(5.9))
+
+tb_da1 = s_da.shapes.add_textbox(Inches(0.8), Inches(4.45), Inches(5.8), Inches(2.45))
+tf_da1 = tb_da1.text_frame
+tf_da1.word_wrap = True
+p = tf_da1.paragraphs[0]
+p.text = "ARCHIVED NWP BACKTRACING & EMPIRICAL UNCERTAINTY"
+p.font.size = Pt(10.3)
+p.font.bold = True
+p.font.color.rgb = COLOR_CYAN
+
+p = tf_da1.add_paragraph()
+p.text = (
+    "• Why ERA5 != Day-Ahead Forecast: ERA5 assimilates realized weather;\n"
+    "  true forecasting uses archived ECMWF IFS HRES runs (184/184 runs,\n"
+    "  D-1 06:00 UTC -> assumed issue 18:00 IST, leads 13-36 h, 0 missing).\n"
+    "• Exact (H-1:30, H:30] IST alignment eliminates 30-min UTC+05:30 offset;\n"
+    "  lags truncated strictly <= D-1 18:00 IST; GTI excluded (tilt unknown).\n"
+    "• Empirical Prediction Intervals (calibrated strictly on Sept Val):\n"
+    "  Oct clean daily coverage 95.1% (80% nom) / 100% (90% nom) — conservative\n"
+    "  over-coverage honestly reflects monsoon-to-autumn seasonal shift."
+)
+p.font.size = Pt(9.1)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# Right Card: Benchmark & Cold-Start Cross-Site LOPO + Installer Portfolio
+add_card(s_da, Inches(7.0), Inches(1.45), Inches(5.73), Inches(5.55))
+fig_da_bm = FIGURES_DIR / "day_ahead_forecast_benchmark.png"
+if fig_da_bm.exists():
+    s_da.shapes.add_picture(str(fig_da_bm), Inches(7.15), Inches(1.62), width=Inches(5.43))
+
+tb_da2 = s_da.shapes.add_textbox(Inches(7.2), Inches(4.45), Inches(5.33), Inches(2.45))
+tf_da2 = tb_da2.text_frame
+tf_da2.word_wrap = True
+p = tf_da2.paragraphs[0]
+p.text = "OCT HELD-OUT BENCHMARK, COLD-START LOPO & 11 kWp FLEET"
+p.font.size = Pt(10.0)
+p.font.bold = True
+p.font.color.rgb = COLOR_EMERALD
+
+p = tf_da2.add_paragraph()
+p.text = (
+    "• Per-Plant Oct Day-Ahead (selected on Sept Val MAE):\n"
+    "  HOME_001 Ridge R²=0.805 (Daily MAE 3.39 kWh, 17.3% WAPE)\n"
+    "  HOME_002 Ridge R²=0.822 (1.57 kWh, 14.1%) | HOME_003 RF R²=0.759.\n"
+    "• Cold-Start Cross-Site LOPO (zero plant_id, zero site lags, unseen Oct):\n"
+    "  HOME_003 R²=0.815 | HOME_002 R²=0.868 | HOME_001 (3->5 kWp) R²=0.868.\n"
+    "• Installer Portfolio Screen: 3 homes (11 kWp), 24h shaded bands, per-kWp\n"
+    "  yields & comm-gap flags (never ranking by raw kWh or blaming gaps)."
+)
+p.font.size = Pt(9.1)
+p.font.color.rgb = COLOR_TEXT_MUTED
+
+# =============================================================================
+# SLIDE 14: WHY ML? — EMPIRICAL EVIDENCE, ABLATIONS & HONEST LIMITATIONS
+# =============================================================================
+s_mlv = prs.slides.add_slide(blank_layout)
+set_slide_background(s_mlv)
+add_header(s_mlv, "Scientific Justification & Honest Evaluation", "Why ML? Baseline Value, Feature Ablations & Honest Negative Findings")
+
+mlv_fig_path = FIGURES_DIR / "ml_value_baseline_comparison.png"
+if mlv_fig_path.exists():
+    s_mlv.shapes.add_picture(str(mlv_fig_path), Inches(0.65), Inches(1.42), width=Inches(12.03))
+
+ev_y = Inches(5.32)
+ev_h = Inches(1.85)
+ev_w = Inches(3.85)
+
+add_card(s_mlv, Inches(0.65), ev_y, ev_w, ev_h)
+tb_e1 = s_mlv.shapes.add_textbox(Inches(0.80), ev_y + Inches(0.12), ev_w - Inches(0.3), ev_h - Inches(0.2))
+tf_e1 = tb_e1.text_frame
+tf_e1.word_wrap = True
+p = tf_e1.paragraphs[0]
+p.text = "WHERE ML CLEARLY WON"
+p.font.size = Pt(10)
+p.font.bold = True
+p.font.color.rgb = COLOR_EMERALD
+p = tf_e1.add_paragraph()
+p.text = "• Phase I RF cut Test MAE -75.7% vs Dummy and -35.1% vs Simple Linear Irradiance Baseline (0.1085 → 0.0704 kW).\n• Broad low-output subset (66 inv-ints): ML 11/66 & Combined 15/66 persistent (63/66 pre-pers) vs Peer 0/66.\n• Residential ML cut error -23% to -35% (ERA5) and -26.3% to -50.6% vs geometry alone (ECMWF IFS)."
+p.font.size = Pt(9.2)
+p.font.color.rgb = COLOR_TEXT_PRIMARY
+
+add_card(s_mlv, Inches(4.74), ev_y, ev_w, ev_h)
+tb_e2 = s_mlv.shapes.add_textbox(Inches(4.89), ev_y + Inches(0.12), ev_w - Inches(0.3), ev_h - Inches(0.2))
+tf_e2 = tb_e2.text_frame
+tf_e2.word_wrap = True
+p = tf_e2.paragraphs[0]
+p.text = "WHERE ML LOST OR WAS REJECTED"
+p.font.size = Pt(10)
+p.font.bold = True
+p.font.color.rgb = COLOR_AMBER
+p = tf_e2.add_paragraph()
+p.text = "• Phase I Open-Meteo enrichment worsened Val MAE (+1.99%) → rejected.\n• Simpler Ridge beat Val-picked HistGB on October for HOME_003 (0.219 vs 0.279 kWh; smaller clean sample & seasonal shift possible factors).\n• Day-Ahead IFS trails matched ERA5 (+5.5% to +31.4%)—value is pre-day lead time, not hindsight accuracy."
+p.font.size = Pt(9.2)
+p.font.color.rgb = COLOR_TEXT_PRIMARY
+
+add_card(s_mlv, Inches(8.83), ev_y, ev_w, ev_h)
+tb_e3 = s_mlv.shapes.add_textbox(Inches(8.98), ev_y + Inches(0.12), ev_w - Inches(0.3), ev_h - Inches(0.2))
+tf_e3 = tb_e3.text_frame
+tf_e3.word_wrap = True
+p = tf_e3.paragraphs[0]
+p.text = "EXPLAINABILITY & PROJECT ASSISTANT"
+p.font.size = Pt(10)
+p.font.bold = True
+p.font.color.rgb = COLOR_CYAN
+p = tf_e3.add_paragraph()
+p.text = "• Simple Mode (plain English) + Technical Mode (professor depth) across all 8 views & every chart.\n• Grounded hybrid Solar Intelligence Assistant hydrated from verified JSONs + live UI state.\n• Strict boundaries: candidate anomalies ≠ confirmed faults; empirical bands ≠ guaranteed intervals."
+p.font.size = Pt(9.2)
+p.font.color.rgb = COLOR_TEXT_PRIMARY
+
+# =============================================================================
+# SLIDE 15: CONCLUSION, ROADMAP & QUESTIONS
 # =============================================================================
 s10 = prs.slides.add_slide(blank_layout)
 set_slide_background(s10)
@@ -1048,12 +1323,12 @@ p.font.size = Pt(10)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
 p = tf_c1.add_paragraph()
-p.text = "4. Robust Working Platform:"
+p.text = "4. Three-Plant Residential ML & QA:"
 p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_TEXT_PRIMARY
 p = tf_c1.add_paragraph()
-p.text = "6-view Apple-inspired dashboard backed by 46 passing automated tests (0 warnings)."
+p.text = "3 Lucknow homes (May-Oct, 6,518 h): LOPO R² = 0.882-0.892 across unseen homes (3<->5 kWp), 6-view UI, 80+ passing tests."
 p.font.size = Pt(10)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -1070,12 +1345,12 @@ p.font.bold = True
 p.font.color.rgb = COLOR_AMBER
 
 p = tf_c2.add_paragraph()
-p.text = "1. Short Observation Horizon:"
+p.text = "1. Geographic & Sample Scope:"
 p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_TEXT_PRIMARY
 p = tf_c2.add_paragraph()
-p.text = "Utility dataset spans 34 days (early summer); residential spans 7 days. Annualizing losses or claiming monsoon invariance is invalid."
+p.text = "Utility fleet spans 34 summer days; residential study spans 3 Lucknow homes (May-Oct, 6 months) — does not prove nationwide generalization."
 p.font.size = Pt(10)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -1085,17 +1360,17 @@ p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_TEXT_PRIMARY
 p = tf_c2.add_paragraph()
-p.text = "Without physical maintenance work orders, detections are candidate underperformance intervals, not verified component failures."
+p.text = "Without physical maintenance work orders or inverter error codes, detections are candidate anomalies, not confirmed hardware failures."
 p.font.size = Pt(10)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
 p = tf_c2.add_paragraph()
-p.text = "3. Reanalysis Weather Limits:"
+p.text = "3. Reanalysis & Unknown Geometry:"
 p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_TEXT_PRIMARY
 p = tf_c2.add_paragraph()
-p.text = "Regional reanalysis (~11 km) cannot match the microclimate fidelity of onsite pyranometers."
+p.text = "ERA5 (~11 km) is historical reanalysis (not NWP forecasts); HOME_003 uses shared representative grid; tilt/azimuth/AC ratings unknown where unrecorded."
 p.font.size = Pt(10)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -1106,18 +1381,18 @@ tf_c3 = tb_c3.text_frame
 tf_c3.word_wrap = True
 
 p = tf_c3.paragraphs[0]
-p.text = "PHASE III ROADMAP & VIVA"
+p.text = "NEXT HORIZON & VIVA"
 p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_CYAN
 
 p = tf_c3.add_paragraph()
-p.text = "Planned Phase III Work:"
+p.text = "Immediate Next Milestones:"
 p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_TEXT_PRIMARY
 p = tf_c3.add_paragraph()
-p.text = "• Weather-Informed Day-Ahead Forecasts: High-resolution GHI forecasts coupled to trained regression models.\n• Authorized Live Inverter Feeds: Modbus TCP gateway and cloud OAuth webhooks for real-time telemetry."
+p.text = "• Expand beyond Lucknow across winter months & diverse roof orientations.\n• Evaluate true Day-Ahead NWP forecasts & optional live SOLARMAN OpenAPI polling."
 p.font.size = Pt(10)
 p.font.color.rgb = COLOR_TEXT_MUTED
 
@@ -1127,7 +1402,7 @@ p.font.size = Pt(11)
 p.font.bold = True
 p.font.color.rgb = COLOR_GOLD
 p = tf_c3.add_paragraph()
-p.text = "• 46 Automated Tests Passing (100%)\n• Recomputed & Verified Artifacts\n• Interactive 6-View Streamlit App\n• Open for Questions & Demonstration"
+p.text = "• 95 Automated Tests Passing (100%)\n• Utility + 3-Home ERA5 & IFS Forecast\n• Why ML? Evidence + Grounded Assistant\n• 8-View Simple/Technical Streamlit App"
 p.font.size = Pt(10.5)
 p.font.color.rgb = COLOR_TEXT_PRIMARY
 
@@ -1136,6 +1411,28 @@ p.text = "\nThank you. We welcome your questions."
 p.font.size = Pt(12)
 p.font.bold = True
 p.font.color.rgb = COLOR_CYAN
+
+# Attach speaker notes to every slide for live presenter view
+SPEAKER_NOTES = [
+    "Slide 1: Introduce Adaptive Solar Performance & Loss Intelligence. Clearly separate Phase I (utility fleet), Phase II (7-day Havells diagnostic audit), and Phase III (59-day multi-plant residential ML engine + optional SOLARMAN client). Highlight 78 passing automated tests.",
+    "Slide 2: Contrast the False Alarm Trap (passing clouds causing 47.6 kWh of transient noise) with the Invisible Degrade (partial 30% derates staying above static thresholds). Frame the 4 operator questions.",
+    "Slide 3: Walk through the 6-stage pipeline: Ingestion & Unit Fix -> Leakage-Free Features -> Strict Chronological Timestamp Split -> Random Forest Baseline -> Dual-Baseline + 45m Persistence -> Shortfall kWh & Dashboard.",
+    "Slide 4: Highlight the 1,000x Kaggle unit audit (Watts mislabeled as kW, verified via Oxford Clean Energy 2026 Growatt 1.5 kW specs) and strict exclusion of DC_POWER, DAILY_YIELD, and TOTAL_YIELD.",
+    "Slide 5: Present the 4-model chronological benchmark (Dummy, Ridge, HistGBR, Random Forest) across Validation and Held-Out Test. Emphasize RF won Validation MAE (0.1055 kW); HistGBR edged Test MAE by 0.5 W (0.0699 vs 0.0704 kW) but we refused to switch on test metrics to avoid leakage.",
+    "Slide 6: Explain the Open-Meteo ERA5 weather enrichment experiment (+1.99% Val MAE degradation due to 11 km grid vs onsite pyranometers) and Occam's razor retention of the 10-feature baseline.",
+    "Slide 7 (Explainability & Diagnostics): Walk through validation MAE permutation importance (#1 IRRADIATION +0.3079 kW, #2 PLANT_ID, #3 SOURCE_KEY, #4 AMBIENT_TEMP, #5 TEMP_DIFF; emphasize predictive dependence != causation and day_of_year=0 out-of-time split behavior). Explain Plant 1 R²=0.9630 vs Plant 2 R²=0.3812 and the 4 negative-R² Plant 2 inverters.",
+    "Slide 8 (Loss Intelligence): Explain Dual-Baseline (ML + capacity-normalized Peer Cohort), 45-min persistence with gap reset, Plant 2 threshold recalibration (1.119 -> 0.0846 kW), and test-week totals (1,736.3 kWh actual, 89.44 kWh persistent shortfall, 47.58 kWh transient noise suppressed).",
+    "Slide 9 (Synthetic Benchmark & Ablation): Show the 240-event Severity x Duration heatmap (100% transient <45m suppression, 86.8% persistent >=45m synthetic detection, 45.6m delay; explicitly label synthetic benchmark != real-world accuracy and 3.91% unmodified alerts != FPR). Present the 3-way ablation showing Peer Only flagged 0/66 on an observed heuristic subset of 66 broad low-output inverter-intervals (3 Plant 2 timestamps x 22 inverters; NOT labeled faults) vs 11/66 ML Only and 15/66 Combined persistent (63/66 pre-persistence ML), while Peer Cohort raised single-inverter synthetic detection from 52.1% to 86.8%.",
+    "Slide 10 (Live Prototype): Walk through the 6-view Streamlit dashboard — Overview, Explorer, Prioritization, Interactive Synthetic Sandbox with Sensitivity Heatmap, Model & Methodology diagnostics, and Multi-Plant Residential Intelligence.",
+    "Slide 11 (Phase II Residential 7-Day Telemetry): Highlight detailed 63-channel Havells 5.0 kW CSV audit (997 rows, Oct 20-26, 0 nulls, dynamic PII stripping, 6 nocturnal standby gaps, 3-way energy reconciliation 134.90 / 134.94 / 135.90 kWh).",
+    "Slide 12 (Phase III Three-Plant Residential ML & Storm Forensics): Present the 6-month Lucknow three-plant audit (HOME_001 5 kWp 182d 3,495 kWh, HOME_002 3 kWp 184d 2,245 kWh, HOME_003 3 kWp 167d 1,988 kWh; HOME_001<->HOME_002 daily correlation r=0.9624, jumping to r=0.963-0.981 across all 3 homes on gap-free days), exact 533 plant-day partition (483 normal + 50 flagged: 34 data quality/gaps, 11 insufficient evidence, 5 weather-consistent low, 0 unexplained dry-sky full days), Sept 25-26 3-home simultaneous collapse, Experiment A per-plant temporal results (HOME_001 HistGBR R²=0.852, HOME_002 Ridge R²=0.844, HOME_003 HistGBR R²=0.749), and Experiment B zero-leakage Leave-One-Plant-Out (Test HOME_003 R²=0.882, Test HOME_002 R²=0.884, Test HOME_001 3->5 kWp transfer R²=0.892, WAPE 17.2% — honestly noting N=3 single-city limitation).",
+    "Slide 13 (Day-Ahead Residential PV Forecasting & Installer Portfolio): Clearly explain why ERA5 reanalysis is NOT a day-ahead forecast (on identical (H-1:30, H:30] October test intervals, ECMWF IFS shows +5.5% to +31.4% higher hourly MAE than matched ERA5). Present the 184/184 archived ECMWF IFS HRES runs (D-1 06:00 UTC -> assumed issue 18:00 IST, plus D-1 00:00 UTC diagnostic comparison showing +0.021-0.022 R² gain for 06Z vs larger dissemination margin for 00Z), per-plant October test results (HOME_001 Ridge R²=0.805, HOME_002 Ridge R²=0.822, HOME_003 RF R²=0.759), cold-start cross-site LOPO (R²=0.815-0.868, Daily WAPE 10.1%-17.4%), September-calibrated empirical prediction intervals (honest conservative October over-coverage 95.1% / 100%), and the 11 kWp Installer Portfolio dashboard.",
+    "Slide 14 (Why ML? Empirical Evidence & Honest Evaluation): Directly answer the professor's central question using the 3-panel baseline comparison chart. Show where ML clearly beat simpler references (-35.1% MAE vs simple linear irradiance statistical baseline in Phase I, -23% to -35% vs Time-of-Day in residential ERA5, -26.3% to -50.6% vs geometry alone in Day-Ahead ECMWF under the exact production pool, and flagging 11/66 ML Only / 15/66 Combined persistent [63/66 pre-pers] vs 0/66 Peer Only on an observed heuristic subset of 66 broad low-output inverter-intervals—NOT labeled faults) AND where ML lost or was rejected (Phase I Open-Meteo enrichment +1.99% rejected, Ridge beating Val-picked HistGB on HOME_003 October test, Day-Ahead lagging retrospective ERA5). Highlight the Simple/Technical explanation layer and deterministic grounded Solar Intelligence Assistant.",
+    "Slide 15 (Conclusion & Limitations): Summarize empirical rigor across utility-scale anomaly detection, 3-plant ERA5 diagnostics, true day-ahead ECMWF IFS forecasting with empirical uncertainty, and the project-wide Explanation & ML Value layer; emphasize transparent limitations (no ground-truth fault labels, N=3 Lucknow rooftops, unknown tilt/azimuth/AC ratings, seasonal non-stationarity) and invite viva questions.",
+]
+for idx, slide in enumerate(prs.slides):
+    if idx < len(SPEAKER_NOTES):
+        slide.notes_slide.notes_text_frame.text = SPEAKER_NOTES[idx]
 
 # Save Presentation
 output_path = PRESENTATION_DIR / "Adaptive_Solar_Performance_Loss_Intelligence_Evaluation.pptx"

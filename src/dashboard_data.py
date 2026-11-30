@@ -39,6 +39,27 @@ MERGED_PATH = REPO_ROOT / "data" / "processed" / "combined_merged.parquet"
 MODEL_PATH = REPO_ROOT / "models" / "best_solar_model.joblib"
 METRICS_PATH = REPO_ROOT / "reports" / "metrics_milestone_5_comparison.json"
 ANOMALY_PATH = REPO_ROOT / "reports" / "anomaly_report_milestone_5.json"
+EXPLAINABILITY_PATH = REPO_ROOT / "reports" / "feature_importance.json"
+DIAGNOSTICS_PATH = REPO_ROOT / "reports" / "model_diagnostics.json"
+SYNTHETIC_BENCHMARK_PATH = REPO_ROOT / "reports" / "synthetic_benchmark" / "summary.json"
+ABLATION_PATH = REPO_ROOT / "reports" / "detector_ablation.json"
+
+
+def _load_json_if_exists(path: Path) -> Dict[str, Any]:
+    if path.exists():
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def load_showcase_artifacts() -> Dict[str, Dict[str, Any]]:
+    """Loads explainability, diagnostics, synthetic benchmark, and ablation JSON artifacts."""
+    return {
+        "explainability": _load_json_if_exists(EXPLAINABILITY_PATH),
+        "diagnostics": _load_json_if_exists(DIAGNOSTICS_PATH),
+        "synthetic_benchmark": _load_json_if_exists(SYNTHETIC_BENCHMARK_PATH),
+        "ablation": _load_json_if_exists(ABLATION_PATH),
+    }
 
 
 def load_reports() -> Tuple[Dict[str, Any], Dict[str, Any]]:
@@ -177,7 +198,8 @@ def simulate_synthetic_event(
 
     # Apply reduction to canonical AC_POWER_KW
     inj_mask = inv_mask & (sim_df["TIMESTAMP"].isin(target_timestamps))
-    sim_df.loc[inj_mask, "AC_POWER_KW"] = sim_df.loc[inj_mask, "AC_POWER_KW"] * (1.0 - (reduction_pct / 100.0))
+    pre_inj_power = sim_df.loc[inj_mask, "AC_POWER_KW"].astype(float).copy()
+    sim_df.loc[inj_mask, "AC_POWER_KW"] = np.maximum(0.0, pre_inj_power * (1.0 - (reduction_pct / 100.0)))
     if "AC_POWER" in sim_df.columns:
         sim_df.loc[inj_mask, "AC_POWER"] = sim_df.loc[inj_mask, "AC_POWER_KW"] * 1000.0
 
@@ -197,11 +219,31 @@ def simulate_synthetic_event(
 
     # Injected slice timeline
     injected_timeline = sim_df[inv_mask].sort_values("TIMESTAMP")
-    injected_slice = injected_timeline[injected_timeline["TIMESTAMP"].isin(target_timestamps)]
+    injected_slice = injected_timeline[injected_timeline["TIMESTAMP"].isin(target_timestamps)].sort_values("TIMESTAMP")
 
     event_detected = bool(injected_slice["is_persistent_anomaly"].any())
     all_intervals_flagged = bool(injected_slice["is_persistent_anomaly"].all())
     expected_to_trigger = duration_intervals >= 3 and reduction_pct >= 30.0
+
+    from src.synthetic_benchmark import compute_detection_delay
+
+    delay_info = compute_detection_delay(
+        candidate_flags=injected_slice["cand_combined"].tolist(),
+        persistent_flags=injected_slice["is_persistent_anomaly"].tolist(),
+        min_consecutive=3,
+        interval_minutes=15,
+    )
+    injected_energy_drop_kwh = float(
+        ((pre_inj_power.values - injected_slice["AC_POWER_KW"].values) * 0.25).sum()
+    ) if len(pre_inj_power) == len(injected_slice) else 0.0
+    flagged_shortfall_kwh = float(
+        (
+            np.maximum(0.0, injected_slice["expected_model"] - injected_slice["AC_POWER_KW"])[
+                injected_slice["is_persistent_anomaly"]
+            ]
+            * 0.25
+        ).sum()
+    )
 
     return {
         "timeline": injected_timeline,
@@ -211,4 +253,9 @@ def simulate_synthetic_event(
         "expected_to_trigger": expected_to_trigger,
         "duration_minutes": len(target_timestamps) * 15,
         "reduction_pct": reduction_pct,
+        "candidate_intervals_exceeded": int(injected_slice["cand_combined"].sum()),
+        "persistent_intervals_flagged": int(injected_slice["is_persistent_anomaly"].sum()),
+        "detection_delay_minutes": delay_info["detection_delay_minutes"],
+        "injected_energy_drop_kwh": round(injected_energy_drop_kwh, 4),
+        "flagged_shortfall_kwh": round(flagged_shortfall_kwh, 4),
     }

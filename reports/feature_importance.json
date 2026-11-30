@@ -1,0 +1,173 @@
+{
+  "method": "permutation_importance",
+  "scoring": "neg_mean_absolute_error (reported as MAE increase in kW when feature is permuted)",
+  "partition": "validation",
+  "n_samples_evaluated": 15896,
+  "total_validation_samples": 15896,
+  "subsampled": false,
+  "n_repeats": 10,
+  "random_state": 42,
+  "baseline_val_mae_kw": 0.105518,
+  "baseline_val_mae_w": 105.52,
+  "methodology_note": "Permutation importance quantifies predictive dependence of the fitted Random Forest pipeline on each input feature on the chronological validation split (Jun 4-11, 2020). It does NOT measure causal physical effect: correlated predictors (such as IRRADIATION, MODULE_TEMPERATURE, AMBIENT_TEMPERATURE, and TEMP_DIFF) share mutual information, which can split or attenuate individual permutation scores. Final held-out test performance was never used to select or prune features.",
+  "ranked_features": [
+    {
+      "feature": "IRRADIATION",
+      "mae_increase_kw": 0.307862,
+      "mae_increase_w": 307.86,
+      "mae_increase_std_kw": 0.001881,
+      "mae_increase_std_w": 1.88,
+      "relative_mae_increase_pct": 291.76,
+      "permuted_mae_kw": 0.413381,
+      "rank": 1,
+      "positive_importance_share_pct": 82.93
+    },
+    {
+      "feature": "PLANT_ID",
+      "mae_increase_kw": 0.029652,
+      "mae_increase_w": 29.65,
+      "mae_increase_std_kw": 0.001084,
+      "mae_increase_std_w": 1.08,
+      "relative_mae_increase_pct": 28.1,
+      "permuted_mae_kw": 0.13517,
+      "rank": 2,
+      "positive_importance_share_pct": 7.99
+    },
+    {
+      "feature": "SOURCE_KEY",
+      "mae_increase_kw": 0.019403,
+      "mae_increase_w": 19.4,
+      "mae_increase_std_kw": 0.000408,
+      "mae_increase_std_w": 0.41,
+      "relative_mae_increase_pct": 18.39,
+      "permuted_mae_kw": 0.124921,
+      "rank": 3,
+      "positive_importance_share_pct": 5.23
+    },
+    {
+      "feature": "AMBIENT_TEMPERATURE",
+      "mae_increase_kw": 0.003877,
+      "mae_increase_w": 3.88,
+      "mae_increase_std_kw": 0.000246,
+      "mae_increase_std_w": 0.25,
+      "relative_mae_increase_pct": 3.67,
+      "permuted_mae_kw": 0.109396,
+      "rank": 4,
+      "positive_importance_share_pct": 1.04
+    },
+    {
+      "feature": "TEMP_DIFF",
+      "mae_increase_kw": 0.003102,
+      "mae_increase_w": 3.1,
+      "mae_increase_std_kw": 0.000124,
+      "mae_increase_std_w": 0.12,
+      "relative_mae_increase_pct": 2.94,
+      "permuted_mae_kw": 0.10862,
+      "rank": 5,
+      "positive_importance_share_pct": 0.84
+    },
+    {
+      "feature": "MODULE_TEMPERATURE",
+      "mae_increase_kw": 0.002705,
+      "mae_increase_w": 2.7,
+      "mae_increase_std_kw": 8.8e-05,
+      "mae_increase_std_w": 0.09,
+      "relative_mae_increase_pct": 2.56,
+      "permuted_mae_kw": 0.108223,
+      "rank": 6,
+      "positive_importance_share_pct": 0.73
+    },
+    {
+      "feature": "cos_time_of_day",
+      "mae_increase_kw": 0.002454,
+      "mae_increase_w": 2.45,
+      "mae_increase_std_kw": 0.000209,
+      "mae_increase_std_w": 0.21,
+      "relative_mae_increase_pct": 2.33,
+      "permuted_mae_kw": 0.107972,
+      "rank": 7,
+      "positive_importance_share_pct": 0.66
+    },
+    {
+      "feature": "sin_time_of_day",
+      "mae_increase_kw": 0.002195,
+      "mae_increase_w": 2.2,
+      "mae_increase_std_kw": 0.000145,
+      "mae_increase_std_w": 0.14,
+      "relative_mae_increase_pct": 2.08,
+      "permuted_mae_kw": 0.107714,
+      "rank": 8,
+      "positive_importance_share_pct": 0.59
+    },
+    {
+      "feature": "sin_day_of_year",
+      "mae_increase_kw": 0.0,
+      "mae_increase_w": 0.0,
+      "mae_increase_std_kw": 0.0,
+      "mae_increase_std_w": 0.0,
+      "relative_mae_increase_pct": 0.0,
+      "permuted_mae_kw": 0.105518,
+      "rank": 9,
+      "positive_importance_share_pct": 0.0
+    },
+    {
+      "feature": "cos_day_of_year",
+      "mae_increase_kw": 0.0,
+      "mae_increase_w": 0.0,
+      "mae_increase_std_kw": 0.0,
+      "mae_increase_std_w": 0.0,
+      "relative_mae_increase_pct": 0.0,
+      "permuted_mae_kw": 0.105518,
+      "rank": 10,
+      "positive_importance_share_pct": 0.0
+    }
+  ],
+  "top_5_explanations": [
+    {
+      "rank": 1,
+      "feature": "IRRADIATION",
+      "mae_increase_kw": 0.307862,
+      "mae_increase_w": 307.86,
+      "relative_mae_increase_pct": 291.76,
+      "explanation": "Onsite plane-of-array pyranometer irradiance (kW/m\u00b2). Physically drives photovoltaic photocurrent generation; permuting it removes the primary energy input signal."
+    },
+    {
+      "rank": 2,
+      "feature": "PLANT_ID",
+      "mae_increase_kw": 0.029652,
+      "mae_increase_w": 29.65,
+      "relative_mae_increase_pct": 28.1,
+      "explanation": "Facility identifier distinguishing Plant 1 (4135001) and Plant 2 (4136001). Captures systemic operational and availability differences between the two plants, including Plant 2's higher daytime dropout prevalence."
+    },
+    {
+      "rank": 3,
+      "feature": "SOURCE_KEY",
+      "mae_increase_kw": 0.019403,
+      "mae_increase_w": 19.4,
+      "relative_mae_increase_pct": 18.39,
+      "explanation": "Inverter identity categorical embedding across 44 Growatt MIC 1500TL-X units. Captures inverter-specific effective peak capacity, string mismatch, and historical performance baseline."
+    },
+    {
+      "rank": 4,
+      "feature": "AMBIENT_TEMPERATURE",
+      "mae_increase_kw": 0.003877,
+      "mae_increase_w": 3.88,
+      "relative_mae_increase_pct": 3.67,
+      "explanation": "Ambient air temperature (\u00b0C) at the plant weather station. Provides thermal context alongside module heating and seasonal diurnal weather patterns."
+    },
+    {
+      "rank": 5,
+      "feature": "TEMP_DIFF",
+      "mae_increase_kw": 0.003102,
+      "mae_increase_w": 3.1,
+      "relative_mae_increase_pct": 2.94,
+      "explanation": "Thermal differential (MODULE_TEMPERATURE - AMBIENT_TEMPERATURE, \u00b0C). Acts as an independent proxy for solar irradiance absorption and convective wind cooling."
+    }
+  ],
+  "model_name": "Baseline (RandomForest)",
+  "validation_window": {
+    "start": "2020-06-04T11:30:00.000000",
+    "end": "2020-06-11T07:00:00.000000",
+    "timestamps_count": 374
+  }
+}
